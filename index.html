@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Ítalo Craveiro de Souza Milhomem — Suplementação Injetável &amp; Catálogo Clínico</title>
+  <meta name="description" content="Catálogo oficial de suplementação injetável e protocolos personalizados do Dr. Ítalo Craveiro de Souza Milhomem — Farmacêutico Clínico (CRF-TO 4106 | RQE: 24872-09)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=5" />
+</head>
+<body>
+
+  <!-- ==================== NAVBAR ==================== -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#inicio" class="brand" id="brandHomeLink">
+        <svg class="brand-logo" viewBox="0 0 100 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Monograma ICSM">
+          <defs>
+            <linearGradient id="goldHex" x1="0" y1="0" x2="100" y2="110" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F7E09B" />
+              <stop offset="50%" stop-color="#D4A644" />
+              <stop offset="100%" stop-color="#9A711D" />
+            </linearGradient>
+          </defs>
+          <polygon points="50,4 94,29 94,81 50,106 6,81 6,29" stroke="url(#goldHex)" stroke-width="4" fill="#0B0B0F" />
+          <polygon points="50,12 87,33 87,77 50,98 13,77 13,33" stroke="url(#goldHex)" stroke-width="1.5" stroke-opacity="0.55" fill="none" />
+          <text x="50" y="65" text-anchor="middle" fill="url(#goldHex)" font-family="Cinzel, serif" font-size="27" font-weight="800" letter-spacing="1">ICSM</text>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">Dr. Ítalo Craveiro de Souza Milhomem</span>
+          <span class="brand-sub">Farmacêutico Clínico • CRF-TO 4106</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="publicNavLinks">
+        <a href="#inicio" class="active">Início</a>
+        <a href="#catalogo">Catálogo</a>
+        <a href="#sobre">Sobre o Dr. Ítalo</a>
+        <a href="#contato">Contato</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="btn-icon" id="openCartBtn" title="Minha lista de protocolos" aria-label="Abrir lista de protocolos">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="cart-badge hidden" id="cartCountBadge">0</span>
+        </button>
+
+        <button class="btn btn-outline btn-sm" id="toggleAdminBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span id="toggleAdminBtnText">PAINEL ADMIN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VISÃO PÚBLICA (CATÁLOGO) ==================== -->
+  <main id="publicView">
+
+    <!-- HERO -->
+    <section id="inicio" class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="eyebrow">
+            <span>✦</span>
+            <span>CRF-TO 4106 • RQE: 24872-09 • Farmacêutico Clínico</span>
+          </div>
+
+          <h1 class="hero-title">
+            <span class="text-gold">Suplementação</span><br />
+            Injetável
+          </h1>
+
+          <p class="hero-subtitle">
+            Protocolos personalizados para reposição de nutrientes
+          </p>
+
+          <p class="hero-desc">
+            A suplementação injetável é uma estratégia eficaz para a reposição de vitaminas, minerais,
+            aminoácidos e antioxidantes, oferecendo melhor biodisponibilidade, resultados mais rápidos e
+            segurança clínica, sempre com acompanhamento profissional do <strong>Dr. Ítalo Craveiro de Souza Milhomem</strong>.
+          </p>
+
+          <div class="hero-cta">
+            <a href="#catalogo" class="btn btn-gold">
+              Explorar Catálogo (27 Protocolos)
+            </a>
+            <a href="https://wa.me/5563991043974?text=Ol%C3%A1%20Dr.%20%C3%8Dtalo!%20Gostaria%20de%20conhecer%20os%20protocolos%20de%20suplementa%C3%A7%C3%A3o%20injet%C3%A1vel." target="_blank" rel="noopener" class="btn btn-whatsapp">
+              Agendar no WhatsApp
+            </a>
+            <a href="https://instagram.com/italo_craveirofarma" target="_blank" rel="noopener" class="btn btn-ghost">
+              @italo_craveirofarma
+            </a>
+          </div>
+
+          <div class="hero-pillars" id="heroPillars">
+            <button type="button" class="pillar-card pillar-btn" data-goal="energia">
+              <div class="pillar-icon">⚡</div>
+              <div class="pillar-label">Mais Energia</div>
+              <span class="pillar-hint">Ver protocolos →</span>
+            </button>
+            <button type="button" class="pillar-card pillar-btn" data-goal="imunidade">
+              <div class="pillar-icon">🛡️</div>
+              <div class="pillar-label">Imunidade Forte</div>
+              <span class="pillar-hint">Ver protocolos →</span>
+            </button>
+            <button type="button" class="pillar-card pillar-btn" data-goal="bemestar">
+              <div class="pillar-icon">💛</div>
+              <div class="pillar-label">Saúde &amp; Bem-Estar</div>
+              <span class="pillar-hint">Ver protocolos →</span>
+            </button>
+            <button type="button" class="pillar-card pillar-btn" data-goal="resultados">
+              <div class="pillar-icon">📈</div>
+              <div class="pillar-label">Resultados Reais</div>
+              <span class="pillar-hint">Ver protocolos →</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="doctor-frame">
+            <div class="doctor-photo-wrap">
+              <img src="assets/img/dr-italo.jpg" alt="Dr. Ítalo Craveiro de Souza Milhomem — Farmacêutico Clínico" />
+            </div>
+            <div class="doctor-card-footer">
+              <div class="doctor-overlay-name">Dr. Ítalo Craveiro de Souza Milhomem</div>
+              <div class="doctor-overlay-meta">Farmacêutico Clínico • CRF-TO 4106 | RQE: 24872-09</div>
+              <div class="doctor-trust-pill">
+                <span>✦ Ciência &amp; Segurança</span>
+                <span class="trust-sep">•</span>
+                <span>Atendimento Personalizado</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATÁLOGO DE PROTOCOLOS -->
+    <section id="catalogo" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-tag">Catálogo Oficial • Disponibilidade em Tempo Real</span>
+            <h2 class="section-title">Protocolos de <span class="text-gold">Suplementação Injetável</span></h2>
+            <p class="section-desc">
+              Consulte todos os ativos disponíveis, conheça seus benefícios clínicos e monte sua lista de interesse para avaliação personalizada com o Dr. Ítalo.
+            </p>
+          </div>
+          <button class="btn btn-outline btn-sm" id="openCatalogPosterBtn">
+            Ver Tabela Geral Ilustrada
+          </button>
+        </div>
+
+        <div class="catalog-controls">
+          <div class="controls-top">
+            <div class="search-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="search"
+                id="catalogSearchInput"
+                class="search-input"
+                placeholder="Buscar vitamina, mineral ou objetivo (ex.: B12, energia, cabelo, imunidade, ferro)..."
+              />
+            </div>
+
+            <label class="toggle-available">
+              <input type="checkbox" id="onlyAvailableCheck" />
+              <span>Somente disponíveis em estoque</span>
+            </label>
+          </div>
+
+          <div class="category-pills" id="categoryPills"></div>
+        </div>
+
+        <div id="activeGoalBanner" class="goal-banner hidden"></div>
+
+        <div class="catalog-meta">
+          <span id="catalogCountText">Carregando protocolos...</span>
+          <span>Toque em qualquer item para ver a ficha completa com os benefícios</span>
+        </div>
+
+        <div class="products-grid" id="productsGrid"></div>
+      </div>
+    </section>
+
+    <!-- SOBRE O DR. ÍTALO & PÔSTER GERAL -->
+    <section id="sobre" class="section">
+      <div class="container">
+        <div class="about-box">
+          <div>
+            <span class="section-tag">Atendimento Farmacêutico Clínico</span>
+            <h2 class="section-title">
+              Cuide do seu corpo <span class="text-gold">de dentro pra fora</span>
+            </h2>
+            <p class="section-desc" style="margin-top: 14px;">
+              Cada organismo possui necessidades específicas. Com avaliação clínica criteriosa e
+              embasamento científico, o <strong>Dr. Ítalo Craveiro de Souza Milhomem</strong> define a combinação e a
+              concentração ideais de nutrientes injetáveis para potencializar sua energia, imunidade,
+              performance física, saúde estética e longevidade.
+            </p>
+
+            <div class="about-list">
+              <div class="about-item">
+                <h4>Alta Biodisponibilidade</h4>
+                <p>Absorção direta e otimizada dos nutrientes, superando perdas comuns da via oral.</p>
+              </div>
+              <div class="about-item">
+                <h4>Segurança Clínica</h4>
+                <p>Protocolos conduzidos por Farmacêutico Clínico habilitado (CRF-TO 4106 | RQE: 24872-09).</p>
+              </div>
+              <div class="about-item">
+                <h4>Protocolos Personalizados</h4>
+                <p>Dosagens ajustadas conforme exames, rotina, sintomas e objetivos individuais.</p>
+              </div>
+              <div class="about-item">
+                <h4>Resultados Mais Rápidos</h4>
+                <p>Suporte estratégico para fadiga, queda capilar, imunidade, emagrecimento e performance.</p>
+              </div>
+            </div>
+
+            <div class="hero-cta" style="margin-top: 26px; margin-bottom: 0;">
+              <a href="https://wa.me/5563991043974?text=Ol%C3%A1%20Dr.%20%C3%8Dtalo!%20Quero%20agendar%20uma%20avalia%C3%A7%C3%A3o%20para%20suplementa%C3%A7%C3%A3o%20injet%C3%A1vel." target="_blank" rel="noopener" class="btn btn-gold">
+                Solicitar Avaliação Personalizada
+              </a>
+            </div>
+          </div>
+
+          <div class="catalog-poster-card" id="posterCardTrigger" title="Clique para ampliar o catálogo geral">
+            <img src="assets/img/catalogo-geral.jpg" alt="Catálogo Geral de Suplementação Injetável — Dr. Ítalo Craveiro de Souza Milhomem" />
+            <div class="poster-caption">🔍 Clique para ampliar o Catálogo Geral Oficial</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RODAPÉ -->
+    <footer id="contato" class="footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <div class="brand" style="margin-bottom: 14px;">
+              <div class="brand-text">
+                <span class="brand-name" style="font-size: 1.05rem;">Dr. Ítalo Craveiro de Souza Milhomem</span>
+                <span class="brand-sub">Farmacêutico Clínico • CRF-TO 4106 | RQE: 24872-09</span>
+              </div>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 0.88rem; max-width: 390px;">
+              Ciência, saúde e resultados reais. Protocolos personalizados de suplementação injetável
+              com acompanhamento profissional em todas as fases da sua vida.
+            </p>
+          </div>
+
+          <div>
+            <div class="footer-title">Atendimento Direto</div>
+            <div class="footer-links">
+              <a href="https://wa.me/5563991043974" target="_blank" rel="noopener">📱 WhatsApp: (63) 99104-3974</a>
+              <a href="https://instagram.com/italo_craveirofarma" target="_blank" rel="noopener">📸 Instagram: @italo_craveirofarma</a>
+              <a href="#catalogo">💉 Ver todos os 27 protocolos</a>
+            </div>
+          </div>
+
+          <div>
+            <div class="footer-title">Gestão Interna</div>
+            <div class="footer-links">
+              <a href="#" id="footerAdminLink">🔐 Acessar PAINEL ADMIN</a>
+              <span style="font-size: 0.78rem; color: var(--text-muted);">
+                Uso restrito ao profissional responsável para controle de doses, lotes e validades.
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 Dr. Ítalo Craveiro de Souza Milhomem — Todos os direitos reservados.</span>
+          <span>As aplicações devem ser realizadas exclusivamente após avaliação profissional individualizada.</span>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ==================== VISÃO ADMINISTRATIVA (ESTOQUE) ==================== -->
+  <section id="adminView" class="admin-shell hidden">
+    <div class="container">
+      <div class="admin-header-bar">
+        <div>
+          <span class="section-tag" style="margin-bottom: 4px;">PAINEL ADMIN • Área Privada</span>
+          <h2 class="section-title" style="font-size: 1.7rem;">
+            PAINEL ADMIN — <span class="text-gold">Dr. Ítalo Milhomem</span>
+          </h2>
+          <p style="color: var(--text-secondary); font-size: 0.86rem; margin-top: 4px;">
+            Gerencie doses/ampolas, lotes, datas de validade, preços e movimentações em tempo real.
+          </p>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn btn-gold btn-sm" id="addNewProductBtn">+ Novo Protocolo</button>
+          <button class="btn btn-outline btn-sm" id="exportCsvBtn">Exportar CSV (Excel)</button>
+          <button class="btn btn-ghost btn-sm" id="backToCatalogBtn">← Voltar ao Catálogo</button>
+          <button class="btn btn-danger btn-sm" id="logoutAdminBtn">Sair</button>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-grid" id="adminKpis"></div>
+
+      <!-- Abas do Admin -->
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-tab="inventory">📦 Estoque &amp; Produtos</button>
+        <button class="admin-tab" data-tab="movements">🧾 Histórico de Entradas / Saídas</button>
+        <button class="admin-tab" data-tab="settings">⚙️ Configurações &amp; Backup</button>
+      </div>
+
+      <!-- ABA 1: INVENTÁRIO -->
+      <div id="tabInventory">
+        <div class="admin-toolbar">
+          <div class="search-box" style="max-width: 420px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="adminSearchInput" class="search-input" placeholder="Buscar produto, SKU ou lote..." />
+          </div>
+
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <select id="adminStatusFilter" class="form-control" style="padding: 9px 14px; border-radius: 99px;">
+              <option value="all">Todos os status</option>
+              <option value="low">Estoque baixo / Zerado</option>
+              <option value="expiring">Validade próxima (60 dias) ou vencido</option>
+              <option value="ok">Estoque normal</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="stock-table">
+            <thead>
+              <tr>
+                <th>Protocolo / SKU</th>
+                <th>Lote &amp; Validade</th>
+                <th>Estoque (Doses)</th>
+                <th>Status</th>
+                <th>Custo / Aplicação</th>
+                <th>Catálogo</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="adminStockTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ABA 2: HISTÓRICO DE MOVIMENTAÇÕES -->
+      <div id="tabMovements" class="hidden">
+        <div class="admin-toolbar">
+          <span style="color: var(--text-secondary); font-size: 0.88rem;">
+            Registro automático de todas as entradas, saídas (aplicações) e ajustes de estoque.
+          </span>
+          <button class="btn btn-danger btn-sm" id="clearHistoryBtn">Limpar Histórico</button>
+        </div>
+        <div class="table-wrap">
+          <table class="stock-table">
+            <thead>
+              <tr>
+                <th>Data / Hora</th>
+                <th>Protocolo</th>
+                <th>Tipo</th>
+                <th>Qtd</th>
+                <th>Saldo Final</th>
+                <th>Observação / Paciente</th>
+              </tr>
+            </thead>
+            <tbody id="adminMovementsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ABA 3: CONFIGURAÇÕES & BACKUP -->
+      <div id="tabSettings" class="hidden">
+        <div class="settings-card">
+          <h3 style="font-family: var(--font-display); color: var(--gold-200);">Preferências do Catálogo Público</h3>
+
+          <div class="switch-row">
+            <div>
+              <strong style="display: block; font-size: 0.92rem;">Exibir valores de aplicação no catálogo público</strong>
+              <span style="font-size: 0.8rem; color: var(--text-secondary);">
+                Quando desativado, os clientes veem "Sob avaliação clínica" e consultam via WhatsApp.
+              </span>
+            </div>
+            <input type="checkbox" id="settingShowPrices" style="width: 20px; height: 20px; accent-color: var(--gold-300);" />
+          </div>
+
+          <div class="switch-row">
+            <div>
+              <strong style="display: block; font-size: 0.92rem;">Exibir quantidade exata de doses no catálogo público</strong>
+              <span style="font-size: 0.8rem; color: var(--text-secondary);">
+                Quando desativado, o cliente vê apenas o selo (Disponível / Últimas doses / Sob encomenda).
+              </span>
+            </div>
+            <input type="checkbox" id="settingShowExactStock" style="width: 20px; height: 20px; accent-color: var(--gold-300);" />
+          </div>
+
+          <div class="switch-row" style="flex-wrap: wrap;">
+            <div>
+              <strong style="display: block; font-size: 0.92rem;">Alterar senha de acesso ao PAINEL ADMIN</strong>
+              <span style="font-size: 0.8rem; color: var(--text-secondary);">
+                Defina uma nova senha personalizada para proteger o painel administrativo.
+              </span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <input type="password" id="newPinInput" class="form-control" placeholder="Nova senha (4+ caracteres)" style="width: 200px;" />
+              <button class="btn btn-gold btn-sm" id="savePinBtn">Salvar Senha</button>
+            </div>
+          </div>
+
+          <hr style="border: none; border-top: 1px solid var(--gold-border); margin: 6px 0;" />
+
+          <h3 style="font-family: var(--font-display); color: var(--gold-200);">Backup e Restauração de Dados</h3>
+          <p style="font-size: 0.85rem; color: var(--text-secondary);">
+            Os dados ficam salvos automaticamente no navegador. Use os botões abaixo para salvar cópia de segurança em arquivo ou restaurar em outro aparelho.
+          </p>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn btn-outline btn-sm" id="exportJsonBtn">⬇️ Baixar Backup Completo (.json)</button>
+            <label class="btn btn-ghost btn-sm" style="cursor: pointer;">
+              ⬆️ Importar Backup (.json)
+              <input type="file" id="importJsonInput" accept=".json" class="hidden" />
+            </label>
+            <button class="btn btn-danger btn-sm" id="resetCatalogBtn">Restaurar Catálogo Padrão (27 itens)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL: FICHA CLÍNICA DO PRODUTO ==================== -->
+  <div id="productDetailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button class="modal-close" id="closeDetailModal" aria-label="Fechar">✕</button>
+      <div class="detail-layout" id="productDetailContent"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: LOGIN ADMIN (PIN) ==================== -->
+  <div id="pinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box modal-sm" style="padding: 30px;">
+      <button class="modal-close" id="closePinModal" aria-label="Fechar">✕</button>
+      <span class="section-tag">Acesso Restrito</span>
+      <h3 class="section-title" style="font-size: 1.4rem; margin-bottom: 8px;">PAINEL ADMIN</h3>
+      <p style="color: var(--text-secondary); font-size: 0.86rem; margin-bottom: 18px;">
+        Digite a senha administrativa para acessar o controle de estoque do <strong>Dr. Ítalo Craveiro de Souza Milhomem</strong>.
+      </p>
+      <form id="pinForm" style="display: flex; flex-direction: column; gap: 12px;">
+        <input type="password" id="pinInput" class="form-control" placeholder="Digite a senha de acesso" autocomplete="current-password" required />
+        <span id="pinErrorMsg" style="color: #f87171; font-size: 0.8rem;" class="hidden">Senha incorreta. Tente novamente.</span>
+        <button type="submit" class="btn btn-gold" style="width: 100%;">Entrar no PAINEL ADMIN</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: MOVIMENTAR ESTOQUE (ENTRADA / SAÍDA) ==================== -->
+  <div id="moveStockModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box modal-sm" style="padding: 28px;">
+      <button class="modal-close" id="closeMoveModal" aria-label="Fechar">✕</button>
+      <span class="section-tag">Movimentação de Estoque</span>
+      <h3 class="section-title" style="font-size: 1.35rem; margin-bottom: 4px;" id="moveModalTitle">Protocolo</h3>
+      <p style="color: var(--text-secondary); font-size: 0.84rem; margin-bottom: 18px;" id="moveModalSub"></p>
+
+      <form id="moveStockForm" class="form-grid">
+        <input type="hidden" id="moveProductId" />
+        <div class="form-group">
+          <label class="form-label" for="moveType">Tipo</label>
+          <select id="moveType" class="form-control">
+            <option value="saida">Saída (Aplicação / Uso)</option>
+            <option value="entrada">Entrada (Reposição / Compra)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="moveQty">Quantidade (doses)</label>
+          <input type="number" id="moveQty" class="form-control" min="1" value="1" required />
+        </div>
+        <div class="form-group full">
+          <label class="form-label" for="moveNote">Observação (ex.: nome do paciente ou fornecedor)</label>
+          <input type="text" id="moveNote" class="form-control" placeholder="Ex.: Aplicação paciente Maria / Reposição distribuidora" />
+        </div>
+        <div class="form-group full" style="margin-top: 6px;">
+          <button type="submit" class="btn btn-gold" style="width: 100%;">Confirmar Movimentação</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CRIAR / EDITAR PROTOCOLO ==================== -->
+  <div id="editProductModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box modal-md" style="padding: 28px;">
+      <button class="modal-close" id="closeEditModal" aria-label="Fechar">✕</button>
+      <span class="section-tag">Cadastro Farmacêutico</span>
+      <h3 class="section-title" style="font-size: 1.4rem; margin-bottom: 18px;" id="editModalHeading">Editar Protocolo</h3>
+
+      <form id="editProductForm" class="form-grid">
+        <input type="hidden" id="editId" />
+
+        <div class="form-group">
+          <label class="form-label" for="editName">Nome do Protocolo *</label>
+          <input type="text" id="editName" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editConcentration">Concentração / Apresentação *</label>
+          <input type="text" id="editConcentration" class="form-control" placeholder="Ex.: 600.000 UI / 10% / Injetável" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="editSku">Código SKU</label>
+          <input type="text" id="editSku" class="form-control" placeholder="Ex.: ICSM-028" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editCategory">Categoria</label>
+          <select id="editCategory" class="form-control"></select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="editStock">Estoque Atual (doses)</label>
+          <input type="number" id="editStock" class="form-control" min="0" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editMinStock">Estoque Mínimo (alerta)</label>
+          <input type="number" id="editMinStock" class="form-control" min="0" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="editBatch">Lote</label>
+          <input type="text" id="editBatch" class="form-control" placeholder="Ex.: LT-2026A01" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editExpiry">Validade</label>
+          <input type="date" id="editExpiry" class="form-control" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="editCost">Preço de Custo (R$)</label>
+          <input type="number" id="editCost" class="form-control" step="0.01" min="0" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editSale">Valor da Aplicação (R$)</label>
+          <input type="number" id="editSale" class="form-control" step="0.01" min="0" />
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label">MOSTRAR VALOR?</label>
+          <div class="choice-toggle-box">
+            <span class="choice-toggle-desc">Escolha se o valor da aplicação aparece para todos que verem o catálogo público:</span>
+            <div class="choice-toggle-btns" id="editShowPriceGroup">
+              <button type="button" class="choice-btn" data-show-price="true" id="btnShowPriceYes">✓ SIM (Mostrar valor)</button>
+              <button type="button" class="choice-btn" data-show-price="false" id="btnShowPriceNo">✕ NÃO (Sob avaliação)</button>
+            </div>
+            <input type="hidden" id="editShowPrice" value="false" />
+          </div>
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="editTagline">Resumo / Frase de Destaque</label>
+          <input type="text" id="editTagline" class="form-control" placeholder="Breve descrição clínica do protocolo" />
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="editBenefits">Benefícios (um por linha — formato: Título | Descrição)</label>
+          <textarea id="editBenefits" class="form-control" rows="4" placeholder="Aumenta a energia | Mais disposição para o dia a dia"></textarea>
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="editImageFile">Imagem / Arte do Produto (opcional — enviar nova imagem)</label>
+          <input type="file" id="editImageFile" class="form-control" accept="image/*" />
+          <input type="hidden" id="editImageCurrent" />
+        </div>
+
+        <div class="form-group full" style="display: flex; flex-direction: row; gap: 10px; justify-content: flex-end; margin-top: 8px;">
+          <button type="button" class="btn btn-danger btn-sm hidden" id="deleteProductBtn" style="margin-right: auto;">Excluir Produto</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="cancelEditBtn">Cancelar</button>
+          <button type="submit" class="btn btn-gold btn-sm">Salvar Alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWER: LISTA DE INTERESSE / WHATSAPP ==================== -->
+  <div id="cartDrawer" class="drawer-backdrop hidden">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h3 style="font-family: var(--font-display); font-size: 1.15rem; color: var(--gold-200);">Minha Lista de Protocolos</h3>
+          <span style="font-size: 0.78rem; color: var(--text-secondary);">Envie direto para avaliação com o Dr. Ítalo</span>
+        </div>
+        <button class="modal-close" style="position: static;" id="closeCartBtn" aria-label="Fechar lista">✕</button>
+      </div>
+
+      <div class="drawer-body" id="cartItemsList"></div>
+
+      <div class="drawer-footer">
+        <input type="text" id="clientNameInput" class="form-control" placeholder="Seu nome (opcional)" />
+        <div id="cartSummaryRow" style="display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 700;"></div>
+        <button class="btn btn-whatsapp" id="sendWhatsAppCartBtn" style="width: 100%;">
+          Enviar Protocolos no WhatsApp
+        </button>
+        <button class="btn btn-ghost btn-sm" id="clearCartBtn" style="width: 100%;">
+          Limpar Lista
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LIGHTBOX TELA CHEIA ==================== -->
+  <div id="lightboxModal" class="modal-backdrop hidden">
+    <button class="modal-close" id="closeLightboxBtn" aria-label="Fechar imagem">✕</button>
+    <img id="lightboxImage" class="lightbox-img" src="" alt="Visualização ampliada" />
+  </div>
+
+  <!-- TOASTS -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/catalog-data.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
+</body>
+</html>
