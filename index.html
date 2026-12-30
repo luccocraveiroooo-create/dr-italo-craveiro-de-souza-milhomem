@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=8" />
+  <link rel="stylesheet" href="css/styles.css?v=9" />
 </head>
 <body>
 
@@ -305,6 +305,7 @@
         </div>
 
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-gold btn-sm" id="quickEntryBtn">📥 Registrar Entrada</button>
           <button class="btn btn-gold btn-sm" id="quickSaleBtn">💰 Registrar Saída / Venda</button>
           <button class="btn btn-outline btn-sm" id="quickQuoteBtn">📋 Novo Orçamento</button>
           <button class="btn btn-outline btn-sm" id="addNewProductBtn">+ Novo Protocolo</button>
@@ -321,7 +322,7 @@
       <div class="admin-tabs">
         <button class="admin-tab active" data-tab="inventory">📦 Estoque &amp; Lotes</button>
         <button class="admin-tab" data-tab="quotes">📋 Orçamentos</button>
-        <button class="admin-tab" data-tab="sales">💰 Saídas &amp; Relatório de Vendas</button>
+        <button class="admin-tab" data-tab="sales">💰 Financeiro &amp; Relatórios</button>
         <button class="admin-tab" data-tab="movements">🧾 Histórico Geral</button>
         <button class="admin-tab" data-tab="settings">⚙️ Configurações &amp; Backup</button>
       </div>
@@ -447,7 +448,7 @@
         </div>
       </div>
 
-      <!-- ABA 3: SAÍDAS & RELATÓRIO DE VENDAS -->
+      <!-- ABA 3: PAINEL FINANCEIRO, ENTRADAS & SAÍDAS -->
       <div id="tabSales" class="hidden">
         <div class="admin-toolbar" style="background: var(--bg-card); border: 1px solid var(--gold-border); border-radius: 18px; padding: 16px;">
           <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
@@ -466,27 +467,42 @@
             <select id="salesTypeFilter" class="form-control" style="padding: 8px 12px; font-size: 0.82rem;">
               <option value="all">Todos os tipos de saída</option>
               <option value="venda">Somente Vendas / Aplicações</option>
-              <option value="cortesia">Cortesia / Uso Interno</option>
-              <option value="perda">Perda / Vencimento</option>
+              <option value="doacao">Doações / Cortesias</option>
+              <option value="uso">Uso Próprio / Interno</option>
+              <option value="perda">Perdas / Vencimentos</option>
             </select>
-            <input type="search" id="salesSearchInput" class="form-control" style="padding: 8px 12px; font-size: 0.82rem; width: 210px;" placeholder="Filtrar paciente ou item..." />
+            <input type="search" id="salesSearchInput" class="form-control" style="padding: 8px 12px; font-size: 0.82rem; width: 210px;" placeholder="Filtrar paciente, fornecedor..." />
+            <button type="button" class="btn btn-outline btn-sm" id="salesTabEntryBtn">📥 Registrar Entrada</button>
             <button type="button" class="btn btn-gold btn-sm" id="salesTabNewBtn">+ Registrar Saída / Venda</button>
             <button type="button" class="btn btn-outline btn-sm" id="exportSalesCsvBtn">📊 Relatório Excel (CSV)</button>
             <button type="button" class="btn btn-ghost btn-sm" id="printSalesReportBtn">🖨️ Relatório PDF</button>
           </div>
         </div>
 
-        <!-- KPIs de Vendas do Período -->
+        <!-- KPIs Financeiros do Período -->
         <div class="kpi-grid" id="salesKpis"></div>
+
+        <!-- Detalhamento de Saídas Sem Venda (Doações, Uso Próprio, Perdas) -->
+        <div class="settings-card" style="margin-bottom: 20px; padding: 18px 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <div>
+              <span class="section-tag" style="margin-bottom: 2px;">Controle de Perdas &amp; Saídas Não-Comerciais</span>
+              <h4 style="font-family: var(--font-display); color: var(--gold-200); font-size: 1rem;">Valores de Saídas Sem Venda (Doações, Uso e Perdas)</h4>
+            </div>
+            <span style="font-size: 0.78rem; color: var(--text-secondary);">Mostra o <strong>custo real perdido/consumido</strong> e o <strong>valor equivalente de venda</strong></span>
+          </div>
+          <div id="nonSaleBreakdownGrid" class="nonsale-grid"></div>
+        </div>
 
         <!-- Ranking Mais Vendidos -->
         <div class="settings-card" style="margin-bottom: 20px; padding: 18px 20px;">
-          <h4 style="font-family: var(--font-display); color: var(--gold-200); font-size: 1rem;">🏆 Protocolos Mais Vendidos no Período</h4>
+          <h4 style="font-family: var(--font-display); color: var(--gold-200); font-size: 1rem;">🏆 Protocolos com Maior Saída no Período</h4>
           <div id="salesRankingBox" class="ranking-grid"></div>
         </div>
 
         <!-- Tabela Detalhada de Vendas / Saídas -->
-        <div class="table-wrap">
+        <h4 style="font-family: var(--font-display); color: var(--gold-200); font-size: 1rem; margin-bottom: 10px;">📤 Saídas de Estoque (Vendas, Doações, Uso e Perdas)</h4>
+        <div class="table-wrap" style="margin-bottom: 28px;">
           <table class="stock-table">
             <thead>
               <tr>
@@ -494,13 +510,36 @@
                 <th>Paciente / Destino</th>
                 <th>Itens &amp; Lotes</th>
                 <th>Tipo / Pagamento</th>
-                <th>Custo</th>
-                <th>Total Vendido</th>
-                <th>Lucro Est.</th>
+                <th>Custo Real</th>
+                <th>Valor Vendido / Equiv.</th>
+                <th>Impacto Financeiro</th>
                 <th>Ações</th>
               </tr>
             </thead>
             <tbody id="adminSalesTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Tabela de Entradas / Compras de Fornecedores -->
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+          <h4 style="font-family: var(--font-display); color: var(--gold-200); font-size: 1rem;">📥 Entradas de Estoque &amp; Compras por Fornecedor</h4>
+          <button type="button" class="btn btn-outline btn-sm" id="exportEntriesCsvBtn">📊 Exportar Compras CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table class="stock-table">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Fornecedor</th>
+                <th>Protocolo &amp; Lote</th>
+                <th>Qtd (Doses)</th>
+                <th>Custo Unit.</th>
+                <th>Total da Compra</th>
+                <th>NF / Obs.</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="adminEntriesTableBody"></tbody>
           </table>
         </div>
       </div>
@@ -648,19 +687,43 @@
           <input type="date" id="moveNewBatchExpiry" class="form-control" />
         </div>
 
-        <div class="form-group full" id="moveRegisterSaleWrap">
+        <div class="form-group hidden" id="moveSupplierWrap">
+          <label class="form-label" for="moveSupplier">Fornecedor *</label>
+          <input type="text" id="moveSupplier" class="form-control" list="suppliersDatalist" placeholder="Ex.: Farmácia / Distribuidora" />
+        </div>
+        <div class="form-group hidden" id="moveUnitCostWrap">
+          <label class="form-label" for="moveUnitCost">Custo Unitário (R$) *</label>
+          <input type="number" id="moveUnitCost" class="form-control" step="0.01" min="0" />
+        </div>
+        <div class="form-group full hidden" id="moveUpdateCostWrap">
           <label class="toggle-available" style="width: 100%; border-radius: 12px; justify-content: flex-start;">
-            <input type="checkbox" id="moveAlsoRecordSale" checked />
-            <span>Registrar automaticamente no Relatório de Vendas</span>
+            <input type="checkbox" id="moveUpdateProductCost" checked />
+            <span>Atualizar custo padrão do produto para este valor</span>
           </label>
         </div>
 
+        <div class="form-group full" id="moveRegisterSaleWrap">
+          <label class="toggle-available" style="width: 100%; border-radius: 12px; justify-content: flex-start;">
+            <input type="checkbox" id="moveAlsoRecordSale" checked />
+            <span>Registrar automaticamente no Painel Financeiro</span>
+          </label>
+        </div>
+
+        <div class="form-group" id="moveSaleTypeWrap">
+          <label class="form-label" for="moveSaleType">Finalidade da Saída</label>
+          <select id="moveSaleType" class="form-control">
+            <option value="venda">Venda / Aplicação</option>
+            <option value="doacao">Doação / Cortesia</option>
+            <option value="uso">Uso Próprio / Interno</option>
+            <option value="perda">Perda / Vencimento</option>
+          </select>
+        </div>
         <div class="form-group" id="moveSalePriceWrap">
           <label class="form-label" for="moveSaleUnitPrice">Valor Unit. Venda (R$)</label>
           <input type="number" id="moveSaleUnitPrice" class="form-control" step="0.01" min="0" />
         </div>
-        <div class="form-group" id="moveSalePaymentWrap">
-          <label class="form-label" for="moveSalePayment">Pagamento</label>
+        <div class="form-group full" id="moveSalePaymentWrap">
+          <label class="form-label" for="moveSalePayment">Forma de Pagamento</label>
           <select id="moveSalePayment" class="form-control">
             <option value="Pix">Pix</option>
             <option value="Cartão Crédito">Cartão Crédito</option>
@@ -671,11 +734,87 @@
         </div>
 
         <div class="form-group full">
-          <label class="form-label" for="moveNote">Paciente / Fornecedor / Observação</label>
-          <input type="text" id="moveNote" class="form-control" placeholder="Ex.: Paciente Maria Silva / Compra distribuidora" />
+          <label class="form-label" for="moveNote">Paciente / NF / Observação</label>
+          <input type="text" id="moveNote" class="form-control" placeholder="Ex.: Paciente Maria Silva / NF 1045" />
         </div>
         <div class="form-group full" style="margin-top: 6px;">
           <button type="submit" class="btn btn-gold" style="width: 100%;">Confirmar Movimentação</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <datalist id="suppliersDatalist"></datalist>
+
+  <!-- ==================== MODAL: REGISTRAR ENTRADA DE PRODUTO (FORNECEDOR & CUSTO) ==================== -->
+  <div id="entryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box modal-md" style="padding: 28px;">
+      <button class="modal-close" id="closeEntryModal" aria-label="Fechar">✕</button>
+      <span class="section-tag">Reposição de Estoque &amp; Custos</span>
+      <h3 class="section-title" style="font-size: 1.4rem; margin-bottom: 16px;">Registrar Entrada de Produto</h3>
+
+      <form id="entryForm" class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="entrySupplier">Fornecedor / Distribuidora *</label>
+          <input type="text" id="entrySupplier" class="form-control" list="suppliersDatalist" placeholder="Ex.: Biopharma / Victa Lab / PHD" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="entryDate">Data da Entrada</label>
+          <input type="date" id="entryDate" class="form-control" required />
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="entryProductSelect">Protocolo *</label>
+          <select id="entryProductSelect" class="form-control" required></select>
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="entryBatchSelect">Destino do Lote</label>
+          <select id="entryBatchSelect" class="form-control"></select>
+        </div>
+
+        <div class="form-group hidden" id="entryNewBatchCodeWrap">
+          <label class="form-label" for="entryNewBatchCode">Código do Novo Lote *</label>
+          <input type="text" id="entryNewBatchCode" class="form-control" placeholder="Ex.: LT-2027C01" />
+        </div>
+        <div class="form-group hidden" id="entryNewBatchExpiryWrap">
+          <label class="form-label" for="entryNewBatchExpiry">Data de Validade *</label>
+          <input type="date" id="entryNewBatchExpiry" class="form-control" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="entryQty">Quantidade (doses) *</label>
+          <input type="number" id="entryQty" class="form-control" min="1" value="10" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="entryUnitCost">Custo Unitário (R$) *</label>
+          <input type="number" id="entryUnitCost" class="form-control" step="0.01" min="0" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="entryInvoice">Nota Fiscal / Pedido (opcional)</label>
+          <input type="text" id="entryInvoice" class="form-control" placeholder="Ex.: NF 004582" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Total desta Compra</label>
+          <div class="total-highlight-box" id="entryTotalDisplay" style="height: 43px;">R$ 0,00</div>
+        </div>
+
+        <div class="form-group full">
+          <label class="toggle-available" style="width: 100%; border-radius: 12px; justify-content: flex-start;">
+            <input type="checkbox" id="entryUpdateCostCheck" checked />
+            <span>Atualizar o preço de custo padrão deste protocolo para o novo custo informado</span>
+          </label>
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="entryNotes">Observações</label>
+          <input type="text" id="entryNotes" class="form-control" placeholder="Opcional — frete, bonificação, condição de pagamento" />
+        </div>
+
+        <div class="form-group full" style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px;">
+          <button type="button" class="btn btn-ghost btn-sm" id="cancelEntryModalBtn">Cancelar</button>
+          <button type="submit" class="btn btn-gold">Confirmar Entrada no Estoque</button>
         </div>
       </form>
     </div>
@@ -702,8 +841,9 @@
           <label class="form-label" for="saleType">Tipo de Saída</label>
           <select id="saleType" class="form-control">
             <option value="venda">Venda / Aplicação Clínica</option>
-            <option value="cortesia">Cortesia / Uso Interno</option>
-            <option value="perda">Perda / Vencimento</option>
+            <option value="doacao">Doação / Cortesia</option>
+            <option value="uso">Uso Próprio / Interno</option>
+            <option value="perda">Perda / Vencimento / Quebra</option>
           </select>
         </div>
         <div class="form-group">
@@ -913,7 +1053,7 @@
   <!-- TOASTS -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="js/catalog-data.js?v=8"></script>
-  <script src="js/app.js?v=8"></script>
+  <script src="js/catalog-data.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
 </body>
 </html>

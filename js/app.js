@@ -7,6 +7,7 @@
     settings: "icsm_settings_v1",
     cart: "icsm_cart_v1",
     sales: "icsm_sales_v1",
+    entries: "icsm_entries_v1",
     quotes: "icsm_quotes_v1",
     adminAuth: "icsm_admin_auth_v1",
     adminViewOpen: "icsm_admin_view_open_v1",
@@ -23,6 +24,7 @@
     products: [],
     movements: [],
     sales: [],
+    entries: [],
     quotes: [],
     settings: {
       showPrices: false,
@@ -64,7 +66,9 @@
           id: "bat_" + (p.id || Date.now()) + "_1",
           code: p.batch || "LOTE-UNICO",
           expiry: p.expiry || "",
-          qty: Math.max(0, Number(p.stock || 0))
+          qty: Math.max(0, Number(p.stock || 0)),
+          supplier: "",
+          unitCost: Number(p.costPrice || 0)
         }
       ];
     } else {
@@ -72,7 +76,9 @@
         id: b.id || `bat_${p.id || "p"}_${idx}_${Date.now()}`,
         code: String(b.code || `LOTE-${idx + 1}`).trim(),
         expiry: b.expiry || "",
-        qty: Math.max(0, parseInt(b.qty, 10) || 0)
+        qty: Math.max(0, parseInt(b.qty, 10) || 0),
+        supplier: b.supplier ? String(b.supplier).trim() : "",
+        unitCost: b.unitCost !== undefined ? Number(b.unitCost) : Number(p.costPrice || 0)
       }));
     }
 
@@ -104,7 +110,15 @@
       state.movements = savedMovements ? JSON.parse(savedMovements) : [];
 
       const savedSales = localStorage.getItem(STORAGE_KEYS.sales);
-      state.sales = savedSales ? JSON.parse(savedSales) : [];
+      state.sales = savedSales
+        ? JSON.parse(savedSales).map((s) => ({
+            ...s,
+            type: s.type === "cortesia" ? "doacao" : s.type
+          }))
+        : [];
+
+      const savedEntries = localStorage.getItem(STORAGE_KEYS.entries);
+      state.entries = savedEntries ? JSON.parse(savedEntries) : [];
 
       const savedQuotes = localStorage.getItem(STORAGE_KEYS.quotes);
       state.quotes = savedQuotes ? JSON.parse(savedQuotes) : [];
@@ -138,6 +152,10 @@
 
   function saveSales() {
     localStorage.setItem(STORAGE_KEYS.sales, JSON.stringify(state.sales));
+  }
+
+  function saveEntries() {
+    localStorage.setItem(STORAGE_KEYS.entries, JSON.stringify(state.entries));
   }
 
   function saveQuotes() {
@@ -690,7 +708,26 @@
     renderSavedQuotes();
     renderSalesReport();
     populateQuoteProductSelect();
+    populateSuppliersDatalist();
     syncSettingsUI();
+  }
+
+  function populateSuppliersDatalist() {
+    const dl = document.getElementById("suppliersDatalist");
+    if (!dl) return;
+    const set = new Set();
+    state.entries.forEach((e) => {
+      if (e.supplier) set.add(e.supplier.trim());
+    });
+    state.products.forEach((p) => {
+      (p.batches || []).forEach((b) => {
+        if (b.supplier) set.add(b.supplier.trim());
+      });
+    });
+    dl.innerHTML = Array.from(set)
+      .sort()
+      .map((s) => `<option value="${escapeHtml(s)}"></option>`)
+      .join("");
   }
 
   function renderAdminKPIs() {
@@ -778,6 +815,7 @@
                 <strong style="color: ${b.qty > 0 ? "var(--text-primary)" : "var(--text-muted)"};">${escapeHtml(b.code)}</strong>
                 <span style="color: var(--gold-300);">(${b.qty}d)</span>
                 ${expTag}
+                ${b.supplier ? `<span style="font-size: 0.68rem; color: var(--text-muted);">• ${escapeHtml(b.supplier)}</span>` : ""}
               </div>
             `;
           })
@@ -933,16 +971,23 @@
   function toggleMoveConditionalFields() {
     const type = document.getElementById("moveType").value;
     const batchVal = document.getElementById("moveBatchSelect").value;
-    const isNewBatch = type === "entrada" && batchVal === "__NEW__";
+    const isEntrada = type === "entrada";
+    const isNewBatch = isEntrada && batchVal === "__NEW__";
 
     document.getElementById("moveNewBatchCodeWrap").classList.toggle("hidden", !isNewBatch);
     document.getElementById("moveNewBatchExpiryWrap").classList.toggle("hidden", !isNewBatch);
 
+    document.getElementById("moveSupplierWrap").classList.toggle("hidden", !isEntrada);
+    document.getElementById("moveUnitCostWrap").classList.toggle("hidden", !isEntrada);
+    document.getElementById("moveUpdateCostWrap").classList.toggle("hidden", !isEntrada);
+
     const isSaida = type === "saida";
     document.getElementById("moveRegisterSaleWrap").classList.toggle("hidden", !isSaida);
     const recordSale = isSaida && document.getElementById("moveAlsoRecordSale").checked;
-    document.getElementById("moveSalePriceWrap").classList.toggle("hidden", !recordSale);
-    document.getElementById("moveSalePaymentWrap").classList.toggle("hidden", !recordSale);
+    const saleType = document.getElementById("moveSaleType").value;
+    document.getElementById("moveSaleTypeWrap").classList.toggle("hidden", !recordSale);
+    document.getElementById("moveSalePriceWrap").classList.toggle("hidden", !recordSale || saleType !== "venda");
+    document.getElementById("moveSalePaymentWrap").classList.toggle("hidden", !recordSale || saleType !== "venda");
   }
 
   function openMoveModal(productId) {
@@ -956,12 +1001,165 @@
     document.getElementById("moveNote").value = "";
     document.getElementById("moveType").value = "saida";
     document.getElementById("moveAlsoRecordSale").checked = true;
+    document.getElementById("moveSaleType").value = "venda";
     document.getElementById("moveSaleUnitPrice").value = p.salePrice || 0;
+    document.getElementById("moveSupplier").value = (p.batches[0] && p.batches[0].supplier) || "";
+    document.getElementById("moveUnitCost").value = Number(p.costPrice || 0).toFixed(2);
+    document.getElementById("moveUpdateProductCost").checked = true;
     document.getElementById("moveNewBatchCode").value = "";
     document.getElementById("moveNewBatchExpiry").value = "";
 
     refreshMoveBatchOptions();
     document.getElementById("moveStockModal").classList.remove("hidden");
+  }
+
+  // ==================== ENTRADA DE PRODUTOS (FORNECEDOR & CUSTO) ====================
+  function openEntryModal(preselectProductId) {
+    const prodSel = document.getElementById("entryProductSelect");
+    prodSel.innerHTML = state.products
+      .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${escapeHtml(p.concentration)}) — Estoque: ${p.stock}d</option>`)
+      .join("");
+    if (preselectProductId) prodSel.value = preselectProductId;
+
+    document.getElementById("entryDate").value = getTodayISO();
+    document.getElementById("entrySupplier").value = "";
+    document.getElementById("entryQty").value = "10";
+    document.getElementById("entryInvoice").value = "";
+    document.getElementById("entryNotes").value = "";
+    document.getElementById("entryNewBatchCode").value = "";
+    document.getElementById("entryNewBatchExpiry").value = addDaysISO(getTodayISO(), 365);
+    document.getElementById("entryUpdateCostCheck").checked = true;
+
+    syncEntryProductFields();
+    document.getElementById("entryModal").classList.remove("hidden");
+    setTimeout(() => document.getElementById("entrySupplier").focus(), 60);
+  }
+
+  function syncEntryProductFields() {
+    const prodId = document.getElementById("entryProductSelect").value;
+    const p = state.products.find((i) => i.id === prodId);
+    if (!p) return;
+    normalizeProductBatches(p);
+    document.getElementById("entryUnitCost").value = Number(p.costPrice || 0).toFixed(2);
+
+    const batchSel = document.getElementById("entryBatchSelect");
+    const opts = p.batches
+      .map((b) => `<option value="${escapeHtml(b.id)}">Somar no lote ${escapeHtml(b.code)} (${b.qty}d • Val ${formatDateBR(b.expiry)})</option>`)
+      .join("");
+    batchSel.innerHTML = `<option value="__NEW__">+ Cadastrar Novo Lote...</option>` + opts;
+    batchSel.value = "__NEW__";
+    toggleEntryNewBatchFields();
+    updateEntryTotalDisplay();
+  }
+
+  function toggleEntryNewBatchFields() {
+    const isNew = document.getElementById("entryBatchSelect").value === "__NEW__";
+    document.getElementById("entryNewBatchCodeWrap").classList.toggle("hidden", !isNew);
+    document.getElementById("entryNewBatchExpiryWrap").classList.toggle("hidden", !isNew);
+  }
+
+  function updateEntryTotalDisplay() {
+    const qty = Math.max(0, parseInt(document.getElementById("entryQty").value, 10) || 0);
+    const unit = Math.max(0, parseFloat(document.getElementById("entryUnitCost").value) || 0);
+    document.getElementById("entryTotalDisplay").textContent = formatCurrency(qty * unit);
+  }
+
+  function recordEntryTransaction({ date, supplier, productId, batchId, newBatchCode, newBatchExpiry, qty, unitCost, updateProductCost, invoice, notes }) {
+    const p = state.products.find((i) => i.id === productId);
+    if (!p) return false;
+    normalizeProductBatches(p);
+
+    const cleanSupplier = String(supplier || "").trim() || "Fornecedor não informado";
+    const numQty = Math.max(1, parseInt(qty, 10) || 1);
+    const numCost = Math.max(0, parseFloat(unitCost) || 0);
+    let targetBatch = null;
+
+    if (batchId === "__NEW__") {
+      const code = String(newBatchCode || "").trim();
+      if (!code) {
+        showToast("Informe o código do novo lote.");
+        return false;
+      }
+      targetBatch = {
+        id: "bat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        code,
+        expiry: newBatchExpiry || "",
+        qty: numQty,
+        supplier: cleanSupplier,
+        unitCost: numCost
+      };
+      p.batches.push(targetBatch);
+    } else {
+      targetBatch = p.batches.find((b) => b.id === batchId) || p.batches[0];
+      targetBatch.qty += numQty;
+      targetBatch.supplier = cleanSupplier;
+      targetBatch.unitCost = numCost;
+    }
+
+    if (updateProductCost && numCost > 0) {
+      p.costPrice = numCost;
+    }
+
+    normalizeProductBatches(p);
+    saveProducts();
+
+    const entryRecord = {
+      id: "ent_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+      date: date || getTodayISO(),
+      timestamp: new Date().toLocaleString("pt-BR"),
+      supplier: cleanSupplier,
+      productId: p.id,
+      productName: p.name,
+      concentration: p.concentration,
+      batchId: targetBatch.id,
+      batchCode: targetBatch.code,
+      batchExpiry: targetBatch.expiry || "",
+      qty: numQty,
+      unitCost: numCost,
+      totalCost: numQty * numCost,
+      invoice: String(invoice || "").trim(),
+      notes: String(notes || "").trim()
+    };
+
+    state.entries.unshift(entryRecord);
+    saveEntries();
+
+    const extraInfo = [
+      `Fornecedor: ${cleanSupplier}`,
+      `Lote ${targetBatch.code}`,
+      `Custo: ${formatCurrency(numCost)}/un (Total ${formatCurrency(entryRecord.totalCost)})`,
+      entryRecord.invoice ? `NF: ${entryRecord.invoice}` : "",
+      entryRecord.notes
+    ]
+      .filter(Boolean)
+      .join(" • ");
+
+    addMovement(p, "entrada", numQty, extraInfo);
+    return true;
+  }
+
+  function refundEntry(entryId) {
+    const idx = state.entries.findIndex((e) => e.id === entryId);
+    if (idx === -1) return;
+    const ent = state.entries[idx];
+    if (!confirm(`Deseja estornar a entrada de ${ent.qty}x ${ent.productName} (${ent.supplier} — ${formatCurrency(ent.totalCost)})?`)) return;
+
+    const p = state.products.find((i) => i.id === ent.productId);
+    if (p) {
+      normalizeProductBatches(p);
+      const batch = p.batches.find((b) => b.id === ent.batchId) || p.batches.find((b) => b.code === ent.batchCode);
+      if (batch) {
+        batch.qty = Math.max(0, batch.qty - Number(ent.qty || 0));
+        normalizeProductBatches(p);
+        saveProducts();
+        addMovement(p, "ajuste", ent.qty, `Estorno de entrada (${ent.supplier}) • Lote ${batch.code}`);
+      }
+    }
+
+    state.entries.splice(idx, 1);
+    saveEntries();
+    renderAdminDashboard();
+    showToast("Entrada estornada e estoque ajustado!");
   }
 
   // ==================== EDITOR DE MÚLTIPLOS LOTES NO MODAL DE PRODUTO ====================
@@ -1808,6 +2006,7 @@
 
     let totalCost = 0;
     let subtotal = 0;
+    let retailEquivTotal = 0;
 
     items.forEach((item) => {
       const p = state.products.find((prod) => prod.id === item.productId);
@@ -1816,12 +2015,21 @@
       batch.qty = Math.max(0, batch.qty - item.qty);
       item.batchId = batch.id;
       item.batchCode = batch.code;
-      item.unitCost = Number(p.costPrice || 0);
+      item.unitCost = Number(batch.unitCost > 0 ? batch.unitCost : p.costPrice || 0);
+      item.catalogSalePrice = Number(p.salePrice || 0);
       totalCost += item.unitCost * item.qty;
       subtotal += item.unitPrice * item.qty;
+      retailEquivTotal += item.catalogSalePrice * item.qty;
       normalizeProductBatches(p);
 
-      const tipoTxt = type === "venda" ? "Venda" : type === "cortesia" ? "Cortesia" : "Perda/Venc.";
+      const tipoTxt =
+        type === "venda"
+          ? "Venda"
+          : type === "doacao"
+          ? "Doação/Cortesia"
+          : type === "uso"
+          ? "Uso Próprio"
+          : "Perda/Venc.";
       addMovement(p, "saida", item.qty, `${tipoTxt} • ${clientName} • Lote ${batch.code}${notes ? " • " + notes : ""}`);
     });
 
@@ -1839,6 +2047,7 @@
       subtotal,
       discount: Number(discount || 0),
       total: finalTotal,
+      retailEquivTotal,
       totalCost,
       profit,
       notes: notes || ""
@@ -1886,43 +2095,135 @@
     });
   }
 
+  function getSaleRetailEquiv(s) {
+    if (s.retailEquivTotal !== undefined) return Number(s.retailEquivTotal || 0);
+    return (s.items || []).reduce((acc, i) => {
+      const prod = state.products.find((p) => p.id === i.productId);
+      const unitSale = Number(i.catalogSalePrice || (prod ? prod.salePrice : 0) || i.unitPrice || 0);
+      return acc + unitSale * Number(i.qty || 0);
+    }, 0);
+  }
+
+  function getFilteredEntries() {
+    const today = getTodayISO();
+    const d7 = addDaysISO(today, -6);
+    const monthStart = today.slice(0, 7) + "-01";
+    const q = state.salesSearch.trim().toLowerCase();
+
+    return state.entries.filter((e) => {
+      const eDate = String(e.date || "").slice(0, 10);
+      if (state.salesDateFrom && eDate < state.salesDateFrom) return false;
+      if (state.salesDateTo && eDate > state.salesDateTo) return false;
+
+      if (!state.salesDateFrom && !state.salesDateTo) {
+        if (state.salesPeriod === "today" && eDate !== today) return false;
+        if (state.salesPeriod === "7d" && eDate < d7) return false;
+        if (state.salesPeriod === "month" && eDate < monthStart) return false;
+      }
+
+      if (q) {
+        const hay = `${e.supplier} ${e.productName} ${e.batchCode} ${e.invoice} ${e.notes}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function getSaleTypeMeta(type) {
+    if (type === "venda") return { label: "Venda", badge: "badge-available" };
+    if (type === "doacao" || type === "cortesia") return { label: "Doação / Cortesia", badge: "badge-cat" };
+    if (type === "uso") return { label: "Uso Próprio", badge: "badge-low" };
+    return { label: "Perda / Venc.", badge: "badge-out" };
+  }
+
   function renderSalesReport() {
     const kpiBox = document.getElementById("salesKpis");
+    const nonSaleBox = document.getElementById("nonSaleBreakdownGrid");
     const rankBox = document.getElementById("salesRankingBox");
     const tbody = document.getElementById("adminSalesTableBody");
+    const entriesBody = document.getElementById("adminEntriesTableBody");
     if (!kpiBox || !tbody) return;
 
     const list = getFilteredSales();
+    const entriesList = getFilteredEntries();
 
-    const totalRevenue = list.filter((s) => s.type === "venda").reduce((a, s) => a + Number(s.total || 0), 0);
-    const totalCost = list.reduce((a, s) => a + Number(s.totalCost || 0), 0);
-    const totalProfit = totalRevenue - totalCost;
-    const totalDoses = list.reduce((a, s) => a + (s.items || []).reduce((b, i) => b + Number(i.qty || 0), 0), 0);
+    const vendasList = list.filter((s) => s.type === "venda");
+    const doacoesList = list.filter((s) => s.type === "doacao" || s.type === "cortesia");
+    const usoList = list.filter((s) => s.type === "uso");
+    const perdasList = list.filter((s) => s.type === "perda");
+    const nonSaleList = list.filter((s) => s.type !== "venda");
+
+    const sumDoses = (arr) => arr.reduce((a, s) => a + (s.items || []).reduce((b, i) => b + Number(i.qty || 0), 0), 0);
+    const sumCost = (arr) => arr.reduce((a, s) => a + Number(s.totalCost || 0), 0);
+    const sumRetail = (arr) => arr.reduce((a, s) => a + getSaleRetailEquiv(s), 0);
+
+    const totalRevenue = vendasList.reduce((a, s) => a + Number(s.total || 0), 0);
+    const salesCost = sumCost(vendasList);
+    const nonSaleCost = sumCost(nonSaleList);
+    const nonSaleRetail = sumRetail(nonSaleList);
+    const grossProfit = totalRevenue - salesCost;
+    const netRealProfit = totalRevenue - salesCost - nonSaleCost;
+
+    const totalPurchases = entriesList.reduce((a, e) => a + Number(e.totalCost || 0), 0);
+    const totalPurchasedDoses = entriesList.reduce((a, e) => a + Number(e.qty || 0), 0);
 
     kpiBox.innerHTML = `
       <div class="kpi-card">
-        <div class="kpi-label">Total Vendido no Período</div>
-        <div class="kpi-value" style="color: #4ade80; font-size: 1.55rem;">${formatCurrency(totalRevenue)}</div>
-        <div class="kpi-sub">${list.filter((s) => s.type === "venda").length} vendas registradas</div>
+        <div class="kpi-label">Faturamento (Vendas)</div>
+        <div class="kpi-value" style="color: #4ade80; font-size: 1.5rem;">${formatCurrency(totalRevenue)}</div>
+        <div class="kpi-sub">${vendasList.length} vendas (${sumDoses(vendasList)} doses) • Lucro bruto: ${formatCurrency(grossProfit)}</div>
+      </div>
+      <div class="kpi-card ${nonSaleCost > 0 ? "alert-danger" : ""}">
+        <div class="kpi-label">Saídas Sem Venda (Custo Perdido)</div>
+        <div class="kpi-value" style="color: ${nonSaleCost > 0 ? "#f87171" : "#4ade80"}; font-size: 1.5rem;">− ${formatCurrency(nonSaleCost)}</div>
+        <div class="kpi-sub">${sumDoses(nonSaleList)} doses • Equiv. venda: ${formatCurrency(nonSaleRetail)}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Lucro Estimado (Venda − Custo)</div>
-        <div class="kpi-value" style="color: ${totalProfit >= 0 ? "var(--gold-200)" : "#f87171"}; font-size: 1.55rem;">${formatCurrency(totalProfit)}</div>
-        <div class="kpi-sub">Custo total das doses: ${formatCurrency(totalCost)}</div>
+        <div class="kpi-label">Lucro Líquido Real (Pós-Perdas)</div>
+        <div class="kpi-value" style="color: ${netRealProfit >= 0 ? "var(--gold-200)" : "#f87171"}; font-size: 1.5rem;">${formatCurrency(netRealProfit)}</div>
+        <div class="kpi-sub">Vendas − Custo Vendas − Doações/Uso/Perdas</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Total de Doses Saídas</div>
-        <div class="kpi-value">${totalDoses}</div>
-        <div class="kpi-sub">${list.length} registros de saída no filtro</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Ticket Médio por Venda</div>
-        <div class="kpi-value" style="font-size: 1.45rem;">${formatCurrency(list.filter((s) => s.type === "venda").length ? totalRevenue / list.filter((s) => s.type === "venda").length : 0)}</div>
-        <div class="kpi-sub">Média por atendimento fechado</div>
+        <div class="kpi-label">Entradas / Compras (Fornecedores)</div>
+        <div class="kpi-value" style="color: #38bdf8; font-size: 1.5rem;">${formatCurrency(totalPurchases)}</div>
+        <div class="kpi-sub">${entriesList.length} compras • ${totalPurchasedDoses} doses recebidas</div>
       </div>
     `;
 
-    // Ranking mais vendidos
+    // Detalhamento de Saídas Sem Venda (Doações, Uso Próprio, Perdas)
+    if (nonSaleBox) {
+      const doacaoCost = sumCost(doacoesList);
+      const doacaoRetail = sumRetail(doacoesList);
+      const doacaoDoses = sumDoses(doacoesList);
+
+      const usoCost = sumCost(usoList);
+      const usoRetail = sumRetail(usoList);
+      const usoDoses = sumDoses(usoList);
+
+      const perdaCost = sumCost(perdasList);
+      const perdaRetail = sumRetail(perdasList);
+      const perdaDoses = sumDoses(perdasList);
+
+      nonSaleBox.innerHTML = `
+        <div class="nonsale-card type-doacao">
+          <div class="nonsale-title" style="color: #38bdf8;">🎁 Doações / Cortesias</div>
+          <div class="nonsale-cost" style="color: #7dd3fc;">− ${formatCurrency(doacaoCost)} <span style="font-size: 0.72rem; font-family: var(--font-sans); color: var(--text-secondary);">custo</span></div>
+          <div class="nonsale-meta">${doacaoDoses} ${doacaoDoses === 1 ? "dose" : "doses"} (${doacoesList.length} reg.) • Equiv. venda: <strong>${formatCurrency(doacaoRetail)}</strong></div>
+        </div>
+        <div class="nonsale-card type-uso">
+          <div class="nonsale-title" style="color: #fbbf24;">💉 Uso Próprio / Interno</div>
+          <div class="nonsale-cost" style="color: #fcd34d;">− ${formatCurrency(usoCost)} <span style="font-size: 0.72rem; font-family: var(--font-sans); color: var(--text-secondary);">custo</span></div>
+          <div class="nonsale-meta">${usoDoses} ${usoDoses === 1 ? "dose" : "doses"} (${usoList.length} reg.) • Equiv. venda: <strong>${formatCurrency(usoRetail)}</strong></div>
+        </div>
+        <div class="nonsale-card type-perda">
+          <div class="nonsale-title" style="color: #f87171;">⚠️ Perdas / Vencimentos</div>
+          <div class="nonsale-cost" style="color: #fca5a5;">− ${formatCurrency(perdaCost)} <span style="font-size: 0.72rem; font-family: var(--font-sans); color: var(--text-secondary);">custo</span></div>
+          <div class="nonsale-meta">${perdaDoses} ${perdaDoses === 1 ? "dose" : "doses"} (${perdasList.length} reg.) • Deixou de faturar: <strong>${formatCurrency(perdaRetail)}</strong></div>
+        </div>
+      `;
+    }
+
+    // Ranking mais saídos
     const mapRank = {};
     list.forEach((s) => {
       (s.items || []).forEach((i) => {
@@ -1937,13 +2238,13 @@
       .slice(0, 6);
 
     if (ranked.length === 0) {
-      rankBox.innerHTML = `<span style="font-size: 0.84rem; color: var(--text-muted);">Nenhuma venda/saída registrada no período selecionado.</span>`;
+      rankBox.innerHTML = `<span style="font-size: 0.84rem; color: var(--text-muted);">Nenhuma saída registrada no período selecionado.</span>`;
     } else {
       rankBox.innerHTML = ranked
         .map(
           (r, idx) => `
         <div class="ranking-card">
-          <div style="font-size: 0.72rem; color: var(--gold-300); font-weight: 700;">#${idx + 1} MAIS SAÍDO</div>
+          <div style="font-size: 0.72rem; color: var(--gold-300); font-weight: 700;">#${idx + 1} MAIOR SAÍDA</div>
           <strong style="display: block; margin-top: 2px; font-size: 0.9rem;">${escapeHtml(r.name)}</strong>
           <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">
             <strong style="color: var(--text-primary);">${r.qty} ${r.qty === 1 ? "dose" : "doses"}</strong> • <span style="color: #4ade80;">${formatCurrency(r.revenue)}</span>
@@ -1954,49 +2255,86 @@
         .join("");
     }
 
+    // Tabela de Saídas
     if (list.length === 0) {
       tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; padding: 34px; color: var(--text-secondary);">Nenhuma saída ou venda registrada ainda. Clique em <strong>+ Registrar Saída / Venda</strong> para começar!</td></tr>`;
-      return;
+    } else {
+      tbody.innerHTML = list
+        .map((s) => {
+          const meta = getSaleTypeMeta(s.type);
+          const retailEquiv = getSaleRetailEquiv(s);
+          const itemsHtml = (s.items || [])
+            .map((i) => `<div style="font-size: 0.8rem;">• <strong>${i.qty}x</strong> ${escapeHtml(i.name)} <span style="color: var(--gold-300);">[${escapeHtml(i.batchCode || "—")}]</span></div>`)
+            .join("");
+
+          const valueCell =
+            s.type === "venda"
+              ? `<span style="font-weight: 800; color: #4ade80;">${formatCurrency(s.total)}</span>`
+              : `<span style="color: var(--text-muted); font-size: 0.78rem;">R$ 0,00 (sem venda)</span><span style="display: block; font-size: 0.74rem; color: var(--gold-300);">Tabela: ${formatCurrency(retailEquiv)}</span>`;
+
+          const impactCell =
+            s.type === "venda"
+              ? `<span style="font-weight: 700; color: ${s.profit >= 0 ? "var(--gold-200)" : "#f87171"};">${s.profit >= 0 ? "+" : ""}${formatCurrency(s.profit)}</span>`
+              : `<span style="font-weight: 700; color: #f87171;">− ${formatCurrency(s.totalCost)}</span><span style="display: block; font-size: 0.7rem; color: var(--text-muted);">Custo perdido</span>`;
+
+          return `
+            <tr>
+              <td style="white-space: nowrap;">
+                <strong>${formatDateBR(s.date)}</strong>
+                <span style="display: block; font-size: 0.72rem; color: var(--text-muted);">${escapeHtml(String(s.timestamp || "").split(",")[1] || "")}</span>
+              </td>
+              <td>
+                <strong>${escapeHtml(s.clientName)}</strong>
+                ${s.notes ? `<span style="display: block; font-size: 0.74rem; color: var(--text-muted);">${escapeHtml(s.notes)}</span>` : ""}
+              </td>
+              <td>${itemsHtml}</td>
+              <td>
+                <span class="badge ${meta.badge}">${escapeHtml(meta.label)}</span>
+                <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">${escapeHtml(s.payment)}</div>
+              </td>
+              <td style="color: var(--text-secondary);">${formatCurrency(s.totalCost)}</td>
+              <td>${valueCell}</td>
+              <td>${impactCell}</td>
+              <td>
+                <button type="button" class="btn btn-danger btn-sm" data-refund-sale="${escapeHtml(s.id)}" title="Estornar e devolver doses ao lote">Estornar</button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
     }
 
-    tbody.innerHTML = list
-      .map((s) => {
-        const typeBadge =
-          s.type === "venda"
-            ? `<span class="badge badge-available">Venda</span>`
-            : s.type === "cortesia"
-            ? `<span class="badge badge-cat">Cortesia</span>`
-            : `<span class="badge badge-out">Perda/Venc.</span>`;
-
-        const itemsHtml = (s.items || [])
-          .map((i) => `<div style="font-size: 0.8rem;">• <strong>${i.qty}x</strong> ${escapeHtml(i.name)} <span style="color: var(--gold-300);">[${escapeHtml(i.batchCode || "—")}]</span></div>`)
-          .join("");
-
-        return `
+    // Tabela de Entradas / Compras por Fornecedor
+    if (entriesBody) {
+      if (entriesList.length === 0) {
+        entriesBody.innerHTML = `<tr><td colspan="8" style="text-align: center; padding: 30px; color: var(--text-secondary);">Nenhuma entrada/compra de fornecedor registrada no período. Clique em <strong>📥 Registrar Entrada</strong> para lançar!</td></tr>`;
+      } else {
+        entriesBody.innerHTML = entriesList
+          .map(
+            (e) => `
           <tr>
-            <td style="white-space: nowrap;">
-              <strong>${formatDateBR(s.date)}</strong>
-              <span style="display: block; font-size: 0.72rem; color: var(--text-muted);">${escapeHtml(String(s.timestamp || "").split(",")[1] || "")}</span>
+            <td style="white-space: nowrap;"><strong>${formatDateBR(e.date)}</strong></td>
+            <td><strong style="color: var(--gold-200);">${escapeHtml(e.supplier)}</strong></td>
+            <td>
+              <strong>${escapeHtml(e.productName)}</strong>
+              <span style="display: block; font-size: 0.75rem; color: var(--text-secondary);">Lote: ${escapeHtml(e.batchCode)} ${e.batchExpiry ? `• Val: ${formatDateBR(e.batchExpiry)}` : ""}</span>
+            </td>
+            <td style="font-weight: 700;">+${e.qty}</td>
+            <td style="color: var(--text-secondary);">${formatCurrency(e.unitCost)}</td>
+            <td style="font-weight: 800; color: #38bdf8;">${formatCurrency(e.totalCost)}</td>
+            <td style="font-size: 0.78rem; color: var(--text-secondary);">
+              ${e.invoice ? `<div><strong>NF:</strong> ${escapeHtml(e.invoice)}</div>` : ""}
+              ${e.notes ? `<div>${escapeHtml(e.notes)}</div>` : !e.invoice ? "—" : ""}
             </td>
             <td>
-              <strong>${escapeHtml(s.clientName)}</strong>
-              ${s.notes ? `<span style="display: block; font-size: 0.74rem; color: var(--text-muted);">${escapeHtml(s.notes)}</span>` : ""}
-            </td>
-            <td>${itemsHtml}</td>
-            <td>
-              ${typeBadge}
-              <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">${escapeHtml(s.payment)}</div>
-            </td>
-            <td style="color: var(--text-secondary);">${formatCurrency(s.totalCost)}</td>
-            <td style="font-weight: 800; color: #4ade80;">${formatCurrency(s.total)}</td>
-            <td style="font-weight: 700; color: ${s.profit >= 0 ? "var(--gold-200)" : "#f87171"};">${formatCurrency(s.profit)}</td>
-            <td>
-              <button type="button" class="btn btn-danger btn-sm" data-refund-sale="${escapeHtml(s.id)}" title="Estornar e devolver doses ao lote">Estornar</button>
+              <button type="button" class="btn btn-danger btn-sm" data-refund-entry="${escapeHtml(e.id)}">Estornar</button>
             </td>
           </tr>
-        `;
-      })
-      .join("");
+        `
+          )
+          .join("");
+      }
+    }
   }
 
   function refundSale(saleId) {
@@ -2027,25 +2365,28 @@
   function exportSalesCSV() {
     const list = getFilteredSales();
     if (list.length === 0) {
-      showToast("Não há vendas no período selecionado para exportar.");
+      showToast("Não há saídas no período selecionado para exportar.");
       return;
     }
 
-    const headers = ["Data", "Paciente / Destino", "Tipo", "Forma de Pagamento", "Protocolo", "Lote", "Qtd Doses", "Custo Unit (R$)", "Venda Unit (R$)", "Desconto Venda (R$)", "Total Venda (R$)", "Lucro Estimado (R$)", "Observações"];
+    const headers = ["Data", "Paciente / Destino", "Tipo", "Forma de Pagamento", "Protocolo", "Lote", "Qtd Doses", "Custo Unit (R$)", "Venda Unit (R$)", "Valor Tabela Equiv. (R$)", "Desconto Venda (R$)", "Total Venda (R$)", "Impacto Financeiro / Lucro (R$)", "Observações"];
     const rows = [];
 
     list.forEach((s) => {
+      const meta = getSaleTypeMeta(s.type);
+      const retailEquiv = getSaleRetailEquiv(s);
       (s.items || []).forEach((i, idx) => {
         rows.push([
           formatDateBR(s.date),
           s.clientName,
-          s.type === "venda" ? "Venda" : s.type === "cortesia" ? "Cortesia" : "Perda/Vencimento",
+          meta.label,
           s.payment,
           `${i.name} (${i.concentration || ""})`,
           i.batchCode || "",
           i.qty,
           Number(i.unitCost || 0).toFixed(2).replace(".", ","),
           Number(i.unitPrice || 0).toFixed(2).replace(".", ","),
+          idx === 0 ? retailEquiv.toFixed(2).replace(".", ",") : "",
           idx === 0 ? Number(s.discount || 0).toFixed(2).replace(".", ",") : "0,00",
           idx === 0 ? Number(s.total || 0).toFixed(2).replace(".", ",") : "",
           idx === 0 ? Number(s.profit || 0).toFixed(2).replace(".", ",") : "",
@@ -2064,17 +2405,70 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `relatorio-vendas-dr-italo-${getTodayISO()}.csv`;
+    a.download = `relatorio-financeiro-saidas-dr-italo-${getTodayISO()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast("Relatório de vendas exportado para Excel (CSV)!");
+    showToast("Relatório financeiro de saídas exportado para Excel (CSV)!");
+  }
+
+  function exportEntriesCSV() {
+    const list = getFilteredEntries();
+    if (list.length === 0) {
+      showToast("Não há entradas/compras no período selecionado para exportar.");
+      return;
+    }
+
+    const headers = ["Data", "Fornecedor", "Protocolo", "Concentração", "Lote", "Validade", "Qtd Doses", "Custo Unit (R$)", "Total Compra (R$)", "NF / Pedido", "Observações"];
+    const rows = list.map((e) => [
+      formatDateBR(e.date),
+      e.supplier,
+      e.productName,
+      e.concentration || "",
+      e.batchCode,
+      formatDateBR(e.batchExpiry),
+      e.qty,
+      Number(e.unitCost || 0).toFixed(2).replace(".", ","),
+      Number(e.totalCost || 0).toFixed(2).replace(".", ","),
+      e.invoice || "",
+      e.notes || ""
+    ]);
+
+    const csv =
+      "\uFEFF" +
+      [headers, ...rows]
+        .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";"))
+        .join("\n");
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `relatorio-compras-fornecedores-dr-italo-${getTodayISO()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Relatório de compras por fornecedor exportado (CSV)!");
   }
 
   function openSalesPrintModal() {
     const list = getFilteredSales();
-    const totalRevenue = list.filter((s) => s.type === "venda").reduce((a, s) => a + Number(s.total || 0), 0);
-    const totalCost = list.reduce((a, s) => a + Number(s.totalCost || 0), 0);
-    const totalProfit = totalRevenue - totalCost;
+    const entriesList = getFilteredEntries();
+
+    const vendasList = list.filter((s) => s.type === "venda");
+    const doacoesList = list.filter((s) => s.type === "doacao" || s.type === "cortesia");
+    const usoList = list.filter((s) => s.type === "uso");
+    const perdasList = list.filter((s) => s.type === "perda");
+
+    const sumCost = (arr) => arr.reduce((a, s) => a + Number(s.totalCost || 0), 0);
+    const sumRetail = (arr) => arr.reduce((a, s) => a + getSaleRetailEquiv(s), 0);
+
+    const totalRevenue = vendasList.reduce((a, s) => a + Number(s.total || 0), 0);
+    const salesCost = sumCost(vendasList);
+    const doacaoCost = sumCost(doacoesList);
+    const usoCost = sumCost(usoList);
+    const perdaCost = sumCost(perdasList);
+    const nonSaleCost = doacaoCost + usoCost + perdaCost;
+    const netProfit = totalRevenue - salesCost - nonSaleCost;
+    const totalPurchases = entriesList.reduce((a, e) => a + Number(e.totalCost || 0), 0);
     const totalDoses = list.reduce((a, s) => a + (s.items || []).reduce((b, i) => b + Number(i.qty || 0), 0), 0);
 
     const periodLabel =
@@ -2090,21 +2484,39 @@
 
     const rowsHtml = list.length
       ? list
-          .map(
-            (s) => `
+          .map((s) => {
+            const meta = getSaleTypeMeta(s.type);
+            return `
           <tr>
             <td>${formatDateBR(s.date)}</td>
             <td><strong>${escapeHtml(s.clientName)}</strong></td>
             <td>${(s.items || []).map((i) => `${i.qty}x ${escapeHtml(i.name)} (${escapeHtml(i.batchCode || "—")})`).join("<br/>")}</td>
-            <td>${escapeHtml(s.payment)}</td>
+            <td>${escapeHtml(meta.label)}<br/><span style="font-size:0.72rem;color:#6e5f44;">${escapeHtml(s.payment)}</span></td>
             <td style="text-align: right;">${formatCurrency(s.totalCost)}</td>
-            <td style="text-align: right; font-weight: 700;">${formatCurrency(s.total)}</td>
-            <td style="text-align: right; font-weight: 700;">${formatCurrency(s.profit)}</td>
+            <td style="text-align: right; font-weight: 700;">${s.type === "venda" ? formatCurrency(s.total) : `<span style="color:#7c6841;">Tab: ${formatCurrency(getSaleRetailEquiv(s))}</span>`}</td>
+            <td style="text-align: right; font-weight: 700; color: ${s.profit >= 0 ? "#15803d" : "#b91c1c"};">${s.profit >= 0 ? "+" : ""}${formatCurrency(s.profit)}</td>
+          </tr>
+        `;
+          })
+          .join("")
+      : `<tr><td colspan="7" style="text-align: center; padding: 20px;">Nenhuma saída registrada no período selecionado.</td></tr>`;
+
+    const entriesRowsHtml = entriesList.length
+      ? entriesList
+          .map(
+            (e) => `
+          <tr>
+            <td>${formatDateBR(e.date)}</td>
+            <td><strong>${escapeHtml(e.supplier)}</strong></td>
+            <td>${escapeHtml(e.productName)} (Lote ${escapeHtml(e.batchCode)})</td>
+            <td style="text-align: center;">+${e.qty}</td>
+            <td style="text-align: right;">${formatCurrency(e.unitCost)}</td>
+            <td style="text-align: right; font-weight: 700;">${formatCurrency(e.totalCost)}</td>
           </tr>
         `
           )
           .join("")
-      : `<tr><td colspan="7" style="text-align: center; padding: 24px;">Nenhuma venda registrada no período selecionado.</td></tr>`;
+      : `<tr><td colspan="6" style="text-align: center; padding: 16px;">Nenhuma compra de fornecedor registrada no período.</td></tr>`;
 
     document.getElementById("salesPrintDocument").innerHTML = `
       <div class="qp-header">
@@ -2115,7 +2527,7 @@
           </div>
         </div>
         <div class="qp-doc-badge">
-          <strong>RELATÓRIO DE VENDAS &amp; SAÍDAS</strong>
+          <strong>RELATÓRIO FINANCEIRO &amp; ESTOQUE</strong>
           <span>Emitido em ${formatDateBR(getTodayISO())}</span>
         </div>
       </div>
@@ -2127,13 +2539,20 @@
             <strong>${escapeHtml(periodLabel)}</strong>
           </div>
           <div class="qp-meta-item">
-            <span>Total Vendido / Doses</span>
-            <strong>${formatCurrency(totalRevenue)} (${totalDoses} doses)</strong>
+            <span>Faturamento / Compras</span>
+            <strong>Vendas: ${formatCurrency(totalRevenue)} | Compras: ${formatCurrency(totalPurchases)}</strong>
           </div>
           <div class="qp-meta-item">
-            <span>Lucro Líquido Estimado</span>
-            <strong>${formatCurrency(totalProfit)}</strong>
+            <span>Lucro Líquido Real (${totalDoses} doses)</span>
+            <strong>${formatCurrency(netProfit)}</strong>
           </div>
+        </div>
+
+        <div class="qp-notes-box" style="margin-top: 0; margin-bottom: 18px;">
+          <strong>Resumo de Saídas Sem Venda (Custo Real / Equiv. Tabela):</strong><br />
+          • Doações / Cortesias: <strong>− ${formatCurrency(doacaoCost)}</strong> (Tabela: ${formatCurrency(sumRetail(doacoesList))})<br />
+          • Uso Próprio / Interno: <strong>− ${formatCurrency(usoCost)}</strong> (Tabela: ${formatCurrency(sumRetail(usoList))})<br />
+          • Perdas / Vencimentos: <strong>− ${formatCurrency(perdaCost)}</strong> (Deixou de faturar: ${formatCurrency(sumRetail(perdasList))})
         </div>
 
         <table class="qp-table">
@@ -2142,19 +2561,36 @@
               <th>Data</th>
               <th>Paciente / Destino</th>
               <th>Protocolos &amp; Lotes</th>
-              <th>Pagamento</th>
+              <th>Tipo / Pagto</th>
               <th style="text-align: right;">Custo</th>
-              <th style="text-align: right;">Total</th>
-              <th style="text-align: right;">Lucro</th>
+              <th style="text-align: right;">Venda / Tabela</th>
+              <th style="text-align: right;">Impacto</th>
             </tr>
           </thead>
           <tbody>${rowsHtml}</tbody>
         </table>
 
+        <h4 style="margin: 18px 0 8px; font-family: var(--font-display); color: #1c1914;">Entradas &amp; Compras por Fornecedor</h4>
+        <table class="qp-table">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Fornecedor</th>
+              <th>Protocolo &amp; Lote</th>
+              <th style="text-align: center;">Qtd</th>
+              <th style="text-align: right;">Custo Unit.</th>
+              <th style="text-align: right;">Total Compra</th>
+            </tr>
+          </thead>
+          <tbody>${entriesRowsHtml}</tbody>
+        </table>
+
         <div class="qp-totals">
-          <div class="qp-total-line"><span>Faturamento Bruto:</span><strong>${formatCurrency(totalRevenue)}</strong></div>
-          <div class="qp-total-line"><span>Custo Total das Doses:</span><strong>${formatCurrency(totalCost)}</strong></div>
-          <div class="qp-total-final"><span>LUCRO ESTIMADO:</span><span style="color: #8f6716;">${formatCurrency(totalProfit)}</span></div>
+          <div class="qp-total-line"><span>Faturamento em Vendas:</span><strong>${formatCurrency(totalRevenue)}</strong></div>
+          <div class="qp-total-line"><span>Custo das Vendas:</span><strong>− ${formatCurrency(salesCost)}</strong></div>
+          <div class="qp-total-line" style="color: #b91c1c;"><span>Doações + Uso + Perdas (Custo):</span><strong>− ${formatCurrency(nonSaleCost)}</strong></div>
+          <div class="qp-total-line"><span>Investido em Compras (Fornecedores):</span><strong>${formatCurrency(totalPurchases)}</strong></div>
+          <div class="qp-total-final"><span>LUCRO LÍQUIDO REAL:</span><span style="color: #8f6716;">${formatCurrency(netProfit)}</span></div>
         </div>
       </div>
     `;
@@ -2202,6 +2638,7 @@
       products: state.products,
       movements: state.movements,
       sales: state.sales,
+      entries: state.entries,
       quotes: state.quotes,
       settings: state.settings
     };
@@ -2383,6 +2820,7 @@
     });
 
     // Atalhos rápidos no topo do Admin
+    document.getElementById("quickEntryBtn").addEventListener("click", () => openEntryModal(null));
     document.getElementById("quickSaleBtn").addEventListener("click", () => openSaleModal(null));
     document.getElementById("quickQuoteBtn").addEventListener("click", () => switchAdminTab("quotes"));
 
@@ -2425,13 +2863,14 @@
       if (edit) openEditModal(edit.dataset.openEdit);
     });
 
-    // Modal Movimentar Estoque (por lote)
+    // Modal Movimentar Estoque (por lote, com fornecedor/custo na entrada e finalidade na saída)
     document.getElementById("closeMoveModal").addEventListener("click", () => {
       document.getElementById("moveStockModal").classList.add("hidden");
     });
     document.getElementById("moveType").addEventListener("change", refreshMoveBatchOptions);
     document.getElementById("moveBatchSelect").addEventListener("change", toggleMoveConditionalFields);
     document.getElementById("moveAlsoRecordSale").addEventListener("change", toggleMoveConditionalFields);
+    document.getElementById("moveSaleType").addEventListener("change", toggleMoveConditionalFields);
 
     document.getElementById("moveStockForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -2446,31 +2885,28 @@
       normalizeProductBatches(p);
 
       if (type === "entrada") {
-        if (batchId === "__NEW__") {
-          const code = document.getElementById("moveNewBatchCode").value.trim();
-          const expiry = document.getElementById("moveNewBatchExpiry").value;
-          if (!code) {
-            showToast("Informe o código do novo lote.");
-            return;
-          }
-          p.batches.push({
-            id: "bat_" + Date.now(),
-            code,
-            expiry,
-            qty
-          });
-          normalizeProductBatches(p);
-          saveProducts();
-          addMovement(p, "entrada", qty, `Novo lote ${code} (Val: ${formatDateBR(expiry)})${note ? " • " + note : ""}`);
-          showToast(`Novo lote ${code} adicionado (+${qty} doses)!`);
-        } else {
-          const batch = p.batches.find((b) => b.id === batchId) || p.batches[0];
-          batch.qty += qty;
-          normalizeProductBatches(p);
-          saveProducts();
-          addMovement(p, "entrada", qty, `Reposição Lote ${batch.code}${note ? " • " + note : ""}`);
-          showToast(`Entrada registrada no lote ${batch.code}! Saldo: ${p.stock} doses.`);
+        const supplier = document.getElementById("moveSupplier").value.trim();
+        const unitCost = parseFloat(document.getElementById("moveUnitCost").value) || 0;
+        const updateCost = document.getElementById("moveUpdateProductCost").checked;
+        if (!supplier) {
+          showToast("Informe o fornecedor da entrada.");
+          return;
         }
+        const ok = recordEntryTransaction({
+          date: getTodayISO(),
+          supplier,
+          productId: p.id,
+          batchId,
+          newBatchCode: document.getElementById("moveNewBatchCode").value.trim(),
+          newBatchExpiry: document.getElementById("moveNewBatchExpiry").value,
+          qty,
+          unitCost,
+          updateProductCost: updateCost,
+          invoice: "",
+          notes: note
+        });
+        if (!ok) return;
+        showToast(`Entrada de ${qty} doses registrada (${supplier} • ${formatCurrency(qty * unitCost)})!`);
       } else {
         const batch = p.batches.find((b) => b.id === batchId);
         if (!batch || batch.qty < qty) {
@@ -2479,12 +2915,13 @@
         }
         const alsoSale = document.getElementById("moveAlsoRecordSale").checked;
         if (alsoSale) {
-          const unitPrice = parseFloat(document.getElementById("moveSaleUnitPrice").value) || 0;
+          const saleType = document.getElementById("moveSaleType").value;
+          const unitPrice = saleType === "venda" ? parseFloat(document.getElementById("moveSaleUnitPrice").value) || 0 : 0;
           const payment = document.getElementById("moveSalePayment").value;
           recordSaleTransaction({
             date: getTodayISO(),
-            clientName: note || "Paciente (baixa rápida)",
-            type: "venda",
+            clientName: note || (saleType === "venda" ? "Paciente (baixa rápida)" : getSaleTypeMeta(saleType).label),
+            type: saleType,
             payment,
             discount: 0,
             notes: "",
@@ -2496,12 +2933,12 @@
                 batchId: batch.id,
                 batchCode: batch.code,
                 qty,
-                unitCost: Number(p.costPrice || 0),
+                unitCost: Number(batch.unitCost > 0 ? batch.unitCost : p.costPrice || 0),
                 unitPrice
               }
             ]
           });
-          showToast(`Saída registrada no lote ${batch.code} e lançada no Relatório de Vendas!`);
+          showToast(`Saída (${getSaleTypeMeta(saleType).label}) registrada no Painel Financeiro!`);
         } else {
           batch.qty = Math.max(0, batch.qty - qty);
           normalizeProductBatches(p);
@@ -2513,6 +2950,37 @@
 
       document.getElementById("moveStockModal").classList.add("hidden");
       renderAdminDashboard();
+    });
+
+    // Modal dedicado: Registrar Entrada de Produto (Fornecedor & Custo)
+    const closeEntryModal = () => document.getElementById("entryModal").classList.add("hidden");
+    document.getElementById("closeEntryModal").addEventListener("click", closeEntryModal);
+    document.getElementById("cancelEntryModalBtn").addEventListener("click", closeEntryModal);
+    document.getElementById("entryProductSelect").addEventListener("change", syncEntryProductFields);
+    document.getElementById("entryBatchSelect").addEventListener("change", toggleEntryNewBatchFields);
+    document.getElementById("entryQty").addEventListener("input", updateEntryTotalDisplay);
+    document.getElementById("entryUnitCost").addEventListener("input", updateEntryTotalDisplay);
+
+    document.getElementById("entryForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const ok = recordEntryTransaction({
+        date: document.getElementById("entryDate").value || getTodayISO(),
+        supplier: document.getElementById("entrySupplier").value.trim(),
+        productId: document.getElementById("entryProductSelect").value,
+        batchId: document.getElementById("entryBatchSelect").value,
+        newBatchCode: document.getElementById("entryNewBatchCode").value.trim(),
+        newBatchExpiry: document.getElementById("entryNewBatchExpiry").value,
+        qty: document.getElementById("entryQty").value,
+        unitCost: document.getElementById("entryUnitCost").value,
+        updateProductCost: document.getElementById("entryUpdateCostCheck").checked,
+        invoice: document.getElementById("entryInvoice").value.trim(),
+        notes: document.getElementById("entryNotes").value.trim()
+      });
+      if (ok) {
+        closeEntryModal();
+        renderAdminDashboard();
+        showToast("Entrada com fornecedor e custo registrada com sucesso!");
+      }
     });
 
     // Modal Criar/Editar Produto + Múltiplos Lotes
@@ -2658,9 +3126,11 @@
       openSaleModal(state.activeQuotePaper);
     });
 
-    // Eventos Aba SAÍDAS & RELATÓRIO DE VENDAS
+    // Eventos Aba FINANCEIRO, ENTRADAS & SAÍDAS
+    document.getElementById("salesTabEntryBtn").addEventListener("click", () => openEntryModal(null));
     document.getElementById("salesTabNewBtn").addEventListener("click", () => openSaleModal(null));
     document.getElementById("exportSalesCsvBtn").addEventListener("click", exportSalesCSV);
+    document.getElementById("exportEntriesCsvBtn").addEventListener("click", exportEntriesCSV);
     document.getElementById("printSalesReportBtn").addEventListener("click", openSalesPrintModal);
     document.getElementById("closeSalesPrintModal").addEventListener("click", () => {
       document.getElementById("salesPrintModal").classList.add("hidden");
@@ -2701,6 +3171,11 @@
     document.getElementById("adminSalesTableBody").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-refund-sale]");
       if (btn) refundSale(btn.dataset.refundSale);
+    });
+
+    document.getElementById("adminEntriesTableBody").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-refund-entry]");
+      if (btn) refundEntry(btn.dataset.refundEntry);
     });
 
     // Modal Registrar Saída / Venda
@@ -2814,11 +3289,13 @@
           state.products = parsed.products.map(normalizeProductBatches);
           state.movements = Array.isArray(parsed.movements) ? parsed.movements : [];
           state.sales = Array.isArray(parsed.sales) ? parsed.sales : [];
+          state.entries = Array.isArray(parsed.entries) ? parsed.entries : [];
           state.quotes = Array.isArray(parsed.quotes) ? parsed.quotes : [];
           if (parsed.settings) state.settings = { ...state.settings, ...parsed.settings };
           saveProducts();
           saveMovements();
           saveSales();
+          saveEntries();
           saveQuotes();
           saveSettings();
           renderAdminDashboard();
@@ -2854,6 +3331,7 @@
           "productDetailModal",
           "pinModal",
           "moveStockModal",
+          "entryModal",
           "saleModal",
           "editProductModal",
           "quotePaperModal",
