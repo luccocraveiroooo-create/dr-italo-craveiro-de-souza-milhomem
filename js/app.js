@@ -7,7 +7,10 @@
     settings: "icsm_settings_v1",
     cart: "icsm_cart_v1",
     sales: "icsm_sales_v1",
-    quotes: "icsm_quotes_v1"
+    quotes: "icsm_quotes_v1",
+    adminAuth: "icsm_admin_auth_v1",
+    adminViewOpen: "icsm_admin_view_open_v1",
+    adminLastTab: "icsm_admin_last_tab_v1"
   };
 
   const CLINIC = window.ICSM_CLINIC_INFO;
@@ -610,9 +613,24 @@
     window.open(url, "_blank", "noopener");
   }
 
+  function isAuthenticated() {
+    return localStorage.getItem(STORAGE_KEYS.adminAuth) === "1";
+  }
+
+  function updateAdminButtonLabel() {
+    const labelEl = document.getElementById("toggleAdminBtnText");
+    if (!labelEl) return;
+    if (state.isAdmin) {
+      labelEl.textContent = "Ver Catálogo Público";
+    } else {
+      labelEl.textContent = isAuthenticated() ? "PAINEL ADMIN ✓" : "PAINEL ADMIN";
+    }
+  }
+
   // ==================== PAINEL ADMIN: NAVEGAÇÃO & KPIS ====================
   function switchAdminTab(tab) {
     state.adminTab = tab;
+    localStorage.setItem(STORAGE_KEYS.adminLastTab, tab);
     document.querySelectorAll(".admin-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
     document.getElementById("tabInventory").classList.toggle("hidden", tab !== "inventory");
     document.getElementById("tabQuotes").classList.toggle("hidden", tab !== "quotes");
@@ -633,17 +651,29 @@
     }
   }
 
-  function switchView(toAdmin) {
+  function switchView(toAdmin, pushHistory) {
     state.isAdmin = toAdmin;
+    localStorage.setItem(STORAGE_KEYS.adminViewOpen, toAdmin ? "1" : "0");
     document.getElementById("publicView").classList.toggle("hidden", toAdmin);
     document.getElementById("adminView").classList.toggle("hidden", !toAdmin);
     document.getElementById("publicNavLinks").classList.toggle("hidden", toAdmin);
-    document.getElementById("toggleAdminBtnText").textContent = toAdmin
-      ? "Ver Catálogo Público"
-      : "PAINEL ADMIN";
+    updateAdminButtonLabel();
+
+    if (pushHistory !== false) {
+      const targetHash = toAdmin ? "#painel-admin" : "#inicio";
+      if (window.location.hash !== targetHash) {
+        try {
+          history.replaceState(null, "", targetHash);
+        } catch (err) {}
+      }
+    }
 
     if (toAdmin) {
       renderAdminDashboard();
+      const savedTab = localStorage.getItem(STORAGE_KEYS.adminLastTab);
+      if (savedTab && ["inventory", "quotes", "sales", "movements", "settings"].includes(savedTab)) {
+        switchAdminTab(savedTab);
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       renderCategoryPills();
@@ -2294,14 +2324,14 @@
       showToast("Lista de protocolos limpa.");
     });
 
-    // Acesso Admin (Senha)
+    // Acesso Admin (Senha persistente — só desloga ao clicar em "Sair")
     const openAdminFlow = (e) => {
       if (e) e.preventDefault();
       if (state.isAdmin) {
         switchView(false);
         return;
       }
-      if (sessionStorage.getItem("icsm_admin_auth") === "1") {
+      if (isAuthenticated()) {
         switchView(true);
         return;
       }
@@ -2328,7 +2358,7 @@
       e.preventDefault();
       const entered = document.getElementById("pinInput").value.trim();
       if (entered === state.settings.pin) {
-        sessionStorage.setItem("icsm_admin_auth", "1");
+        localStorage.setItem(STORAGE_KEYS.adminAuth, "1");
         document.getElementById("pinModal").classList.add("hidden");
         switchView(true);
         showToast("Bem-vindo ao PAINEL ADMIN, Dr. Italo!");
@@ -2339,9 +2369,17 @@
 
     document.getElementById("backToCatalogBtn").addEventListener("click", () => switchView(false));
     document.getElementById("logoutAdminBtn").addEventListener("click", () => {
-      sessionStorage.removeItem("icsm_admin_auth");
+      localStorage.removeItem(STORAGE_KEYS.adminAuth);
+      localStorage.setItem(STORAGE_KEYS.adminViewOpen, "0");
       switchView(false);
       showToast("Sessão administrativa encerrada.");
+    });
+
+    // Mantém sessão ativa caso o usuário use voltar/avançar do navegador
+    window.addEventListener("popstate", () => {
+      if (isAuthenticated() && window.location.hash === "#painel-admin" && !state.isAdmin) {
+        switchView(true, false);
+      }
     });
 
     // Atalhos rápidos no topo do Admin
@@ -2835,4 +2873,10 @@
   renderCategoryPills();
   renderPublicCatalog();
   renderCart();
+  updateAdminButtonLabel();
+
+  // Se o Dr. Italo já estava logado no PAINEL ADMIN, restaura direto na tela onde parou
+  if (isAuthenticated() && (localStorage.getItem(STORAGE_KEYS.adminViewOpen) === "1" || window.location.hash === "#painel-admin")) {
+    switchView(true, false);
+  }
 })();
