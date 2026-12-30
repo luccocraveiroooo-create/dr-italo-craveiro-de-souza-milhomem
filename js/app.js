@@ -2132,8 +2132,8 @@
   function getSaleTypeMeta(type) {
     if (type === "venda") return { label: "Venda", badge: "badge-available" };
     if (type === "doacao" || type === "cortesia") return { label: "Doação / Cortesia", badge: "badge-cat" };
-    if (type === "uso") return { label: "Uso Próprio", badge: "badge-low" };
-    return { label: "Perda / Venc.", badge: "badge-out" };
+    if (type === "uso") return { label: "Uso / Consumo", badge: "badge-low" };
+    return { label: "Perda / Roubo", badge: "badge-out" };
   }
 
   function renderSalesReport() {
@@ -2161,27 +2161,27 @@
     const salesCost = sumCost(vendasList);
     const nonSaleCost = sumCost(nonSaleList);
     const nonSaleRetail = sumRetail(nonSaleList);
-    const grossProfit = totalRevenue - salesCost;
-    const netRealProfit = totalRevenue - salesCost - nonSaleCost;
+    // Lucro Estimado = SOMENTE lucro das vendas (Venda - Custo das Vendas), sem descontar doação/uso/perda
+    const salesProfit = totalRevenue - salesCost;
 
     const totalPurchases = entriesList.reduce((a, e) => a + Number(e.totalCost || 0), 0);
     const totalPurchasedDoses = entriesList.reduce((a, e) => a + Number(e.qty || 0), 0);
 
     kpiBox.innerHTML = `
       <div class="kpi-card">
-        <div class="kpi-label">Faturamento (Vendas)</div>
+        <div class="kpi-label">Faturamento (Somente Vendas)</div>
         <div class="kpi-value" style="color: #4ade80; font-size: 1.5rem;">${formatCurrency(totalRevenue)}</div>
-        <div class="kpi-sub">${vendasList.length} vendas (${sumDoses(vendasList)} doses) • Lucro bruto: ${formatCurrency(grossProfit)}</div>
-      </div>
-      <div class="kpi-card ${nonSaleCost > 0 ? "alert-danger" : ""}">
-        <div class="kpi-label">Saídas Sem Venda (Custo Perdido)</div>
-        <div class="kpi-value" style="color: ${nonSaleCost > 0 ? "#f87171" : "#4ade80"}; font-size: 1.5rem;">− ${formatCurrency(nonSaleCost)}</div>
-        <div class="kpi-sub">${sumDoses(nonSaleList)} doses • Equiv. venda: ${formatCurrency(nonSaleRetail)}</div>
+        <div class="kpi-sub">${vendasList.length} vendas (${sumDoses(vendasList)} doses) • Custo das vendas: ${formatCurrency(salesCost)}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Lucro Líquido Real (Pós-Perdas)</div>
-        <div class="kpi-value" style="color: ${netRealProfit >= 0 ? "var(--gold-200)" : "#f87171"}; font-size: 1.5rem;">${formatCurrency(netRealProfit)}</div>
-        <div class="kpi-sub">Vendas − Custo Vendas − Doações/Uso/Perdas</div>
+        <div class="kpi-label">Lucro Estimado (Somente Vendas)</div>
+        <div class="kpi-value" style="color: ${salesProfit >= 0 ? "var(--gold-200)" : "#f87171"}; font-size: 1.5rem;">${formatCurrency(salesProfit)}</div>
+        <div class="kpi-sub">Lucro puro das vendas (não mistura doação, uso ou perda)</div>
+      </div>
+      <div class="kpi-card ${nonSaleCost > 0 ? "alert-danger" : ""}">
+        <div class="kpi-label">Saídas Sem Venda (Separado)</div>
+        <div class="kpi-value" style="color: ${nonSaleCost > 0 ? "#f87171" : "#4ade80"}; font-size: 1.5rem;">${formatCurrency(nonSaleCost)}</div>
+        <div class="kpi-sub">${sumDoses(nonSaleList)} doses (doação/uso/perda) • Equiv. venda: ${formatCurrency(nonSaleRetail)}</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Entradas / Compras (Fornecedores)</div>
@@ -2190,7 +2190,7 @@
       </div>
     `;
 
-    // Detalhamento de Saídas Sem Venda (Doações, Uso Próprio, Perdas)
+    // Detalhamento com barras proporcionais de Saídas Sem Venda (Doações, Uso/Consumo, Perda/Roubo)
     if (nonSaleBox) {
       const doacaoCost = sumCost(doacoesList);
       const doacaoRetail = sumRetail(doacoesList);
@@ -2204,20 +2204,34 @@
       const perdaRetail = sumRetail(perdasList);
       const perdaDoses = sumDoses(perdasList);
 
+      const pct = (val) => (nonSaleCost > 0 ? Math.round((val / nonSaleCost) * 100) : 0);
+
       nonSaleBox.innerHTML = `
         <div class="nonsale-card type-doacao">
-          <div class="nonsale-title" style="color: #38bdf8;">🎁 Doações / Cortesias</div>
-          <div class="nonsale-cost" style="color: #7dd3fc;">− ${formatCurrency(doacaoCost)} <span style="font-size: 0.72rem; font-family: var(--font-sans); color: var(--text-secondary);">custo</span></div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="nonsale-title" style="color: #38bdf8;">🎁 Doações / Cortesias</span>
+            <span style="font-size:0.75rem; font-weight:700; color:#7dd3fc;">${pct(doacaoCost)}%</span>
+          </div>
+          <div class="nonsale-cost" style="color: #7dd3fc;">${formatCurrency(doacaoCost)} <span style="font-size: 0.72rem; font-family: var(--font-sans); color: var(--text-secondary);">custo</span></div>
+          <div class="nonsale-bar-track"><div class="nonsale-bar-fill" style="width:${pct(doacaoCost)}%; background:#38bdf8;"></div></div>
           <div class="nonsale-meta">${doacaoDoses} ${doacaoDoses === 1 ? "dose" : "doses"} (${doacoesList.length} reg.) • Equiv. venda: <strong>${formatCurrency(doacaoRetail)}</strong></div>
         </div>
         <div class="nonsale-card type-uso">
-          <div class="nonsale-title" style="color: #fbbf24;">💉 Uso Próprio / Interno</div>
-          <div class="nonsale-cost" style="color: #fcd34d;">− ${formatCurrency(usoCost)} <span style="font-size: 0.72rem; font-family: var(--font-sans); color: var(--text-secondary);">custo</span></div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="nonsale-title" style="color: #fbbf24;">💉 Uso / Consumo Próprio</span>
+            <span style="font-size:0.75rem; font-weight:700; color:#fcd34d;">${pct(usoCost)}%</span>
+          </div>
+          <div class="nonsale-cost" style="color: #fcd34d;">${formatCurrency(usoCost)} <span style="font-size: 0.72rem; font-family: var(--font-sans); color: var(--text-secondary);">custo</span></div>
+          <div class="nonsale-bar-track"><div class="nonsale-bar-fill" style="width:${pct(usoCost)}%; background:#f59e0b;"></div></div>
           <div class="nonsale-meta">${usoDoses} ${usoDoses === 1 ? "dose" : "doses"} (${usoList.length} reg.) • Equiv. venda: <strong>${formatCurrency(usoRetail)}</strong></div>
         </div>
         <div class="nonsale-card type-perda">
-          <div class="nonsale-title" style="color: #f87171;">⚠️ Perdas / Vencimentos</div>
-          <div class="nonsale-cost" style="color: #fca5a5;">− ${formatCurrency(perdaCost)} <span style="font-size: 0.72rem; font-family: var(--font-sans); color: var(--text-secondary);">custo</span></div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="nonsale-title" style="color: #f87171;">⚠️ Perda / Roubo / Venc.</span>
+            <span style="font-size:0.75rem; font-weight:700; color:#fca5a5;">${pct(perdaCost)}%</span>
+          </div>
+          <div class="nonsale-cost" style="color: #fca5a5;">${formatCurrency(perdaCost)} <span style="font-size: 0.72rem; font-family: var(--font-sans); color: var(--text-secondary);">custo</span></div>
+          <div class="nonsale-bar-track"><div class="nonsale-bar-fill" style="width:${pct(perdaCost)}%; background:#ef4444;"></div></div>
           <div class="nonsale-meta">${perdaDoses} ${perdaDoses === 1 ? "dose" : "doses"} (${perdasList.length} reg.) • Deixou de faturar: <strong>${formatCurrency(perdaRetail)}</strong></div>
         </div>
       `;
@@ -2467,7 +2481,7 @@
     const usoCost = sumCost(usoList);
     const perdaCost = sumCost(perdasList);
     const nonSaleCost = doacaoCost + usoCost + perdaCost;
-    const netProfit = totalRevenue - salesCost - nonSaleCost;
+    const salesProfit = totalRevenue - salesCost;
     const totalPurchases = entriesList.reduce((a, e) => a + Number(e.totalCost || 0), 0);
     const totalDoses = list.reduce((a, s) => a + (s.items || []).reduce((b, i) => b + Number(i.qty || 0), 0), 0);
 
@@ -2543,16 +2557,17 @@
             <strong>Vendas: ${formatCurrency(totalRevenue)} | Compras: ${formatCurrency(totalPurchases)}</strong>
           </div>
           <div class="qp-meta-item">
-            <span>Lucro Líquido Real (${totalDoses} doses)</span>
-            <strong>${formatCurrency(netProfit)}</strong>
+            <span>Lucro Estimado das Vendas (${totalDoses} doses)</span>
+            <strong>${formatCurrency(salesProfit)}</strong>
           </div>
         </div>
 
         <div class="qp-notes-box" style="margin-top: 0; margin-bottom: 18px;">
-          <strong>Resumo de Saídas Sem Venda (Custo Real / Equiv. Tabela):</strong><br />
-          • Doações / Cortesias: <strong>− ${formatCurrency(doacaoCost)}</strong> (Tabela: ${formatCurrency(sumRetail(doacoesList))})<br />
-          • Uso Próprio / Interno: <strong>− ${formatCurrency(usoCost)}</strong> (Tabela: ${formatCurrency(sumRetail(usoList))})<br />
-          • Perdas / Vencimentos: <strong>− ${formatCurrency(perdaCost)}</strong> (Deixou de faturar: ${formatCurrency(sumRetail(perdasList))})
+          <strong>Quadro Separado — Saídas Sem Venda (não descontadas do lucro das vendas):</strong><br />
+          • Doações / Cortesias: <strong>${formatCurrency(doacaoCost)}</strong> (Equiv. venda: ${formatCurrency(sumRetail(doacoesList))})<br />
+          • Uso / Consumo Próprio: <strong>${formatCurrency(usoCost)}</strong> (Equiv. venda: ${formatCurrency(sumRetail(usoList))})<br />
+          • Perda / Roubo / Vencimento: <strong>${formatCurrency(perdaCost)}</strong> (Deixou de faturar: ${formatCurrency(sumRetail(perdasList))})<br />
+          • <strong>Total em Saídas Sem Venda (Custo): ${formatCurrency(nonSaleCost)}</strong>
         </div>
 
         <table class="qp-table">
@@ -2586,11 +2601,11 @@
         </table>
 
         <div class="qp-totals">
-          <div class="qp-total-line"><span>Faturamento em Vendas:</span><strong>${formatCurrency(totalRevenue)}</strong></div>
+          <div class="qp-total-line"><span>Faturamento (Vendas):</span><strong>${formatCurrency(totalRevenue)}</strong></div>
           <div class="qp-total-line"><span>Custo das Vendas:</span><strong>− ${formatCurrency(salesCost)}</strong></div>
-          <div class="qp-total-line" style="color: #b91c1c;"><span>Doações + Uso + Perdas (Custo):</span><strong>− ${formatCurrency(nonSaleCost)}</strong></div>
-          <div class="qp-total-line"><span>Investido em Compras (Fornecedores):</span><strong>${formatCurrency(totalPurchases)}</strong></div>
-          <div class="qp-total-final"><span>LUCRO LÍQUIDO REAL:</span><span style="color: #8f6716;">${formatCurrency(netProfit)}</span></div>
+          <div class="qp-total-final"><span>LUCRO ESTIMADO (VENDAS):</span><span style="color: #8f6716;">${formatCurrency(salesProfit)}</span></div>
+          <div class="qp-total-line" style="color: #b91c1c; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #d6c397;"><span>Saídas Sem Venda (separado):</span><strong>${formatCurrency(nonSaleCost)}</strong></div>
+          <div class="qp-total-line"><span>Compras (Fornecedores):</span><strong>${formatCurrency(totalPurchases)}</strong></div>
         </div>
       </div>
     `;
