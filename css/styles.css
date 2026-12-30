@@ -1573,11 +1573,371 @@ a {
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.9);
 }
 
+/* ==================== MÚLTIPLOS LOTES, ORÇAMENTO & RELATÓRIO ==================== */
+.batches-editor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg-primary);
+  border: 1px solid var(--gold-border);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.batch-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1.1fr 0.75fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.batch-row input {
+  padding: 8px 10px;
+  font-size: 0.84rem;
+}
+
+.batch-chip-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.batch-chip-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+}
+
+.quote-builder-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.add-item-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  background: rgba(212, 166, 68, 0.05);
+  border: 1px solid var(--gold-border);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.draft-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.draft-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--bg-primary);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  font-size: 0.85rem;
+}
+
+.total-highlight-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(212, 166, 68, 0.12);
+  border: 1px solid var(--gold-border-strong);
+  color: var(--gold-200);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.saved-quotes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 620px;
+  overflow-y: auto;
+}
+
+.saved-quote-card {
+  background: var(--bg-primary);
+  border: 1px solid var(--gold-border);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ranking-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.ranking-card {
+  background: var(--bg-primary);
+  border: 1px solid var(--gold-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+/* ==================== PAPEL TIMBRADO DO ORÇAMENTO ==================== */
+.quote-paper-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding-right: 42px;
+}
+
+.quote-paper {
+  background: #fdfbf6;
+  color: #1c1914;
+  border-radius: 14px;
+  border: 2px solid #c99a32;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  position: relative;
+}
+
+.qp-header {
+  background: linear-gradient(135deg, #0d0d12 0%, #1a1610 100%);
+  color: #f6f4ee;
+  padding: 26px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  border-bottom: 3px solid #d4a644;
+}
+
+.qp-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.qp-doctor-name {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #f6de97;
+  line-height: 1.25;
+}
+
+.qp-doctor-sub {
+  font-size: 0.78rem;
+  color: #d6cbb2;
+  margin-top: 2px;
+}
+
+.qp-doc-badge {
+  text-align: right;
+}
+
+.qp-doc-badge strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: #f3d78a;
+  letter-spacing: 0.06em;
+}
+
+.qp-doc-badge span {
+  font-size: 0.78rem;
+  color: #ccc3b0;
+}
+
+.qp-body {
+  padding: 28px 32px;
+}
+
+.qp-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  background: #f5efe0;
+  border: 1px solid #e4d3a7;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 22px;
+}
+
+.qp-meta-item span {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #7c6841;
+  font-weight: 700;
+}
+
+.qp-meta-item strong {
+  font-size: 0.92rem;
+  color: #1c1914;
+}
+
+.qp-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+}
+
+.qp-table th {
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: #171513;
+  color: #f3d78a;
+}
+
+.qp-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid #e9dfc7;
+  font-size: 0.88rem;
+  color: #26221b;
+}
+
+.qp-table tr:nth-child(even) td {
+  background: #faf6eb;
+}
+
+.qp-totals {
+  margin-left: auto;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: #f5efe0;
+  border: 1px solid #dec88f;
+}
+
+.qp-total-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  color: #4b4130;
+}
+
+.qp-total-final {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: #16130e;
+  padding-top: 8px;
+  margin-top: 4px;
+  border-top: 1.5px solid #c99a32;
+}
+
+.qp-notes-box {
+  margin-top: 20px;
+  padding: 14px 16px;
+  background: #f8f3e6;
+  border-left: 3px solid #c99a32;
+  border-radius: 6px;
+  font-size: 0.84rem;
+  color: #3d3527;
+}
+
+.qp-footer {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid #e5d8b8;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.qp-signature {
+  text-align: center;
+  min-width: 240px;
+}
+
+.qp-signature-line {
+  border-top: 1px solid #7c6841;
+  padding-top: 6px;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #1c1914;
+}
+
+.qp-signature span {
+  font-size: 0.72rem;
+  color: #6b5d43;
+}
+
+/* ==================== IMPRESSÃO / SALVAR PDF ==================== */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .navbar,
+  #publicView,
+  #adminView,
+  .no-print,
+  .toast-container,
+  #productDetailModal,
+  #pinModal,
+  #moveStockModal,
+  #saleModal,
+  #editProductModal,
+  #cartDrawer,
+  #lightboxModal {
+    display: none !important;
+  }
+
+  .modal-backdrop:not(.hidden) {
+    position: static !important;
+    background: transparent !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+
+  .modal-backdrop:not(.hidden) .modal-box {
+    max-width: 100% !important;
+    max-height: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+    overflow: visible !important;
+  }
+
+  .quote-paper {
+    box-shadow: none !important;
+    border: 1.5px solid #c99a32 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
 /* ==================== RESPONSIVO ==================== */
 @media (max-width: 1024px) {
   .hero-grid,
   .about-box,
-  .detail-layout {
+  .detail-layout,
+  .quote-builder-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1613,8 +1973,22 @@ a {
   }
 
   .about-list,
-  .form-grid {
+  .form-grid,
+  .qp-meta-grid {
     grid-template-columns: 1fr;
+  }
+
+  .batch-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .qp-header,
+  .qp-body {
+    padding: 18px 16px;
+  }
+
+  .qp-doc-badge {
+    text-align: left;
   }
 
   .brand-name {

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=5" />
+  <link rel="stylesheet" href="css/styles.css?v=6" />
 </head>
 <body>
 
@@ -304,9 +304,11 @@
           </p>
         </div>
 
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <button class="btn btn-gold btn-sm" id="addNewProductBtn">+ Novo Protocolo</button>
-          <button class="btn btn-outline btn-sm" id="exportCsvBtn">Exportar CSV (Excel)</button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-gold btn-sm" id="quickSaleBtn">💰 Registrar Saída / Venda</button>
+          <button class="btn btn-outline btn-sm" id="quickQuoteBtn">📋 Novo Orçamento</button>
+          <button class="btn btn-outline btn-sm" id="addNewProductBtn">+ Novo Protocolo</button>
+          <button class="btn btn-ghost btn-sm" id="exportCsvBtn">Exportar Estoque CSV</button>
           <button class="btn btn-ghost btn-sm" id="backToCatalogBtn">← Voltar ao Catálogo</button>
           <button class="btn btn-danger btn-sm" id="logoutAdminBtn">Sair</button>
         </div>
@@ -317,8 +319,10 @@
 
       <!-- Abas do Admin -->
       <div class="admin-tabs">
-        <button class="admin-tab active" data-tab="inventory">📦 Estoque &amp; Produtos</button>
-        <button class="admin-tab" data-tab="movements">🧾 Histórico de Entradas / Saídas</button>
+        <button class="admin-tab active" data-tab="inventory">📦 Estoque &amp; Lotes</button>
+        <button class="admin-tab" data-tab="quotes">📋 Orçamentos</button>
+        <button class="admin-tab" data-tab="sales">💰 Saídas &amp; Relatório de Vendas</button>
+        <button class="admin-tab" data-tab="movements">🧾 Histórico Geral</button>
         <button class="admin-tab" data-tab="settings">⚙️ Configurações &amp; Backup</button>
       </div>
 
@@ -348,7 +352,7 @@
             <thead>
               <tr>
                 <th>Protocolo / SKU</th>
-                <th>Lote &amp; Validade</th>
+                <th>Lotes &amp; Validades</th>
                 <th>Estoque (Doses)</th>
                 <th>Status</th>
                 <th>Custo / Aplicação</th>
@@ -361,7 +365,147 @@
         </div>
       </div>
 
-      <!-- ABA 2: HISTÓRICO DE MOVIMENTAÇÕES -->
+      <!-- ABA 2: ORÇAMENTOS -->
+      <div id="tabQuotes" class="hidden">
+        <div class="quote-builder-grid">
+          <div class="settings-card">
+            <div>
+              <span class="section-tag" style="margin-bottom: 4px;">Gerador Profissional</span>
+              <h3 style="font-family: var(--font-display); color: var(--gold-200); font-size: 1.25rem;">Montar Orçamento em Papel Timbrado</h3>
+              <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 4px;">
+                Escolha os protocolos, ajuste quantidades ou descontos e clique em <strong>GERAR ORÇAMENTO</strong> para criar o documento bonito pronto para enviar no WhatsApp, baixar em imagem ou salvar em PDF.
+              </p>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="quoteClientName">Nome do Paciente / Cliente *</label>
+                <input type="text" id="quoteClientName" class="form-control" placeholder="Ex.: Maria Eduarda Silva" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="quoteClientPhone">WhatsApp do Cliente (opcional)</label>
+                <input type="tel" id="quoteClientPhone" class="form-control" placeholder="Ex.: (63) 99999-0000" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="quoteValidityDays">Validade do Orçamento (dias)</label>
+                <input type="number" id="quoteValidityDays" class="form-control" min="1" max="90" value="7" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="quotePayment">Condições de Pagamento</label>
+                <input type="text" id="quotePayment" class="form-control" value="Pix, Dinheiro ou Cartão (até 3x)" />
+              </div>
+            </div>
+
+            <div class="add-item-bar">
+              <div class="form-group" style="flex: 2; min-width: 200px;">
+                <label class="form-label" for="quoteProductSelect">Protocolo</label>
+                <select id="quoteProductSelect" class="form-control"></select>
+              </div>
+              <div class="form-group" style="width: 90px;">
+                <label class="form-label" for="quoteItemQty">Qtd</label>
+                <input type="number" id="quoteItemQty" class="form-control" min="1" value="1" />
+              </div>
+              <div class="form-group" style="width: 125px;">
+                <label class="form-label" for="quoteItemPrice">Valor Unit. (R$)</label>
+                <input type="number" id="quoteItemPrice" class="form-control" step="0.01" min="0" />
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="quoteAddItemBtn" style="height: 43px; align-self: flex-end;">+ Adicionar</button>
+            </div>
+
+            <div id="quoteDraftItemsList" class="draft-items-list"></div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="quoteDiscount">Desconto (R$)</label>
+                <input type="number" id="quoteDiscount" class="form-control" step="0.01" min="0" value="0" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Total do Orçamento</label>
+                <div class="total-highlight-box" id="quoteDraftTotal">R$ 0,00</div>
+              </div>
+              <div class="form-group full">
+                <label class="form-label" for="quoteNotes">Observações / Orientações Clínicas</label>
+                <textarea id="quoteNotes" class="form-control" rows="2" placeholder="Ex.: Protocolo indicado após avaliação clínica. Aplicação semanal em consultório."></textarea>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-gold" id="generateQuoteBtn" style="flex: 1;">✨ GERAR ORÇAMENTO</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="clearQuoteDraftBtn">Limpar</button>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+              <div>
+                <span class="section-tag" style="margin-bottom: 4px;">Salvos Recentemente</span>
+                <h3 style="font-family: var(--font-display); color: var(--gold-200); font-size: 1.15rem;">Histórico de Orçamentos</h3>
+              </div>
+            </div>
+            <div id="savedQuotesList" class="saved-quotes-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA 3: SAÍDAS & RELATÓRIO DE VENDAS -->
+      <div id="tabSales" class="hidden">
+        <div class="admin-toolbar" style="background: var(--bg-card); border: 1px solid var(--gold-border); border-radius: 18px; padding: 16px;">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <button type="button" class="cat-pill active" data-sales-period="all">Todo Período</button>
+            <button type="button" class="cat-pill" data-sales-period="today">Hoje</button>
+            <button type="button" class="cat-pill" data-sales-period="7d">Últimos 7 dias</button>
+            <button type="button" class="cat-pill" data-sales-period="month">Este Mês</button>
+            <div style="display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+              <input type="date" id="salesDateFrom" class="form-control" style="padding: 7px 10px; font-size: 0.8rem;" title="Data inicial" />
+              <span style="color: var(--text-muted); font-size: 0.8rem;">até</span>
+              <input type="date" id="salesDateTo" class="form-control" style="padding: 7px 10px; font-size: 0.8rem;" title="Data final" />
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <select id="salesTypeFilter" class="form-control" style="padding: 8px 12px; font-size: 0.82rem;">
+              <option value="all">Todos os tipos de saída</option>
+              <option value="venda">Somente Vendas / Aplicações</option>
+              <option value="cortesia">Cortesia / Uso Interno</option>
+              <option value="perda">Perda / Vencimento</option>
+            </select>
+            <input type="search" id="salesSearchInput" class="form-control" style="padding: 8px 12px; font-size: 0.82rem; width: 210px;" placeholder="Filtrar paciente ou item..." />
+            <button type="button" class="btn btn-gold btn-sm" id="salesTabNewBtn">+ Registrar Saída / Venda</button>
+            <button type="button" class="btn btn-outline btn-sm" id="exportSalesCsvBtn">📊 Relatório Excel (CSV)</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="printSalesReportBtn">🖨️ Relatório PDF</button>
+          </div>
+        </div>
+
+        <!-- KPIs de Vendas do Período -->
+        <div class="kpi-grid" id="salesKpis"></div>
+
+        <!-- Ranking Mais Vendidos -->
+        <div class="settings-card" style="margin-bottom: 20px; padding: 18px 20px;">
+          <h4 style="font-family: var(--font-display); color: var(--gold-200); font-size: 1rem;">🏆 Protocolos Mais Vendidos no Período</h4>
+          <div id="salesRankingBox" class="ranking-grid"></div>
+        </div>
+
+        <!-- Tabela Detalhada de Vendas / Saídas -->
+        <div class="table-wrap">
+          <table class="stock-table">
+            <thead>
+              <tr>
+                <th>Data / Hora</th>
+                <th>Paciente / Destino</th>
+                <th>Itens &amp; Lotes</th>
+                <th>Tipo / Pagamento</th>
+                <th>Custo</th>
+                <th>Total Vendido</th>
+                <th>Lucro Est.</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="adminSalesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ABA 4: HISTÓRICO DE MOVIMENTAÇÕES -->
       <div id="tabMovements" class="hidden">
         <div class="admin-toolbar">
           <span style="color: var(--text-secondary); font-size: 0.88rem;">
@@ -468,11 +612,11 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: MOVIMENTAR ESTOQUE (ENTRADA / SAÍDA) ==================== -->
+  <!-- ==================== MODAL: MOVIMENTAR ESTOQUE (ENTRADA / SAÍDA COM LOTES) ==================== -->
   <div id="moveStockModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-box modal-sm" style="padding: 28px;">
       <button class="modal-close" id="closeMoveModal" aria-label="Fechar">✕</button>
-      <span class="section-tag">Movimentação de Estoque</span>
+      <span class="section-tag">Movimentação por Lote</span>
       <h3 class="section-title" style="font-size: 1.35rem; margin-bottom: 4px;" id="moveModalTitle">Protocolo</h3>
       <p style="color: var(--text-secondary); font-size: 0.84rem; margin-bottom: 18px;" id="moveModalSub"></p>
 
@@ -481,22 +625,165 @@
         <div class="form-group">
           <label class="form-label" for="moveType">Tipo</label>
           <select id="moveType" class="form-control">
-            <option value="saida">Saída (Aplicação / Uso)</option>
-            <option value="entrada">Entrada (Reposição / Compra)</option>
+            <option value="saida">Saída (Aplicação / Venda)</option>
+            <option value="entrada">Entrada (Reposição / Novo Lote)</option>
           </select>
         </div>
         <div class="form-group">
           <label class="form-label" for="moveQty">Quantidade (doses)</label>
           <input type="number" id="moveQty" class="form-control" min="1" value="1" required />
         </div>
+
         <div class="form-group full">
-          <label class="form-label" for="moveNote">Observação (ex.: nome do paciente ou fornecedor)</label>
-          <input type="text" id="moveNote" class="form-control" placeholder="Ex.: Aplicação paciente Maria / Reposição distribuidora" />
+          <label class="form-label" for="moveBatchSelect">Lote (FEFO — vencimento mais próximo primeiro)</label>
+          <select id="moveBatchSelect" class="form-control"></select>
+        </div>
+
+        <div class="form-group hidden" id="moveNewBatchCodeWrap">
+          <label class="form-label" for="moveNewBatchCode">Código do Novo Lote *</label>
+          <input type="text" id="moveNewBatchCode" class="form-control" placeholder="Ex.: LT-2027B05" />
+        </div>
+        <div class="form-group hidden" id="moveNewBatchExpiryWrap">
+          <label class="form-label" for="moveNewBatchExpiry">Validade do Novo Lote *</label>
+          <input type="date" id="moveNewBatchExpiry" class="form-control" />
+        </div>
+
+        <div class="form-group full" id="moveRegisterSaleWrap">
+          <label class="toggle-available" style="width: 100%; border-radius: 12px; justify-content: flex-start;">
+            <input type="checkbox" id="moveAlsoRecordSale" checked />
+            <span>Registrar automaticamente no Relatório de Vendas</span>
+          </label>
+        </div>
+
+        <div class="form-group" id="moveSalePriceWrap">
+          <label class="form-label" for="moveSaleUnitPrice">Valor Unit. Venda (R$)</label>
+          <input type="number" id="moveSaleUnitPrice" class="form-control" step="0.01" min="0" />
+        </div>
+        <div class="form-group" id="moveSalePaymentWrap">
+          <label class="form-label" for="moveSalePayment">Pagamento</label>
+          <select id="moveSalePayment" class="form-control">
+            <option value="Pix">Pix</option>
+            <option value="Cartão Crédito">Cartão Crédito</option>
+            <option value="Cartão Débito">Cartão Débito</option>
+            <option value="Dinheiro">Dinheiro</option>
+            <option value="Transferência">Transferência</option>
+          </select>
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="moveNote">Paciente / Fornecedor / Observação</label>
+          <input type="text" id="moveNote" class="form-control" placeholder="Ex.: Paciente Maria Silva / Compra distribuidora" />
         </div>
         <div class="form-group full" style="margin-top: 6px;">
           <button type="submit" class="btn btn-gold" style="width: 100%;">Confirmar Movimentação</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: REGISTRAR SAÍDA / VENDA COMPLETA ==================== -->
+  <div id="saleModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box modal-md" style="padding: 28px;">
+      <button class="modal-close" id="closeSaleModal" aria-label="Fechar">✕</button>
+      <span class="section-tag">Baixa de Estoque &amp; Faturamento</span>
+      <h3 class="section-title" style="font-size: 1.4rem; margin-bottom: 16px;">Registrar Saída / Venda</h3>
+
+      <form id="saleForm" class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="saleClientName">Paciente / Cliente *</label>
+          <input type="text" id="saleClientName" class="form-control" placeholder="Ex.: João Pedro Almeida" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="saleDate">Data</label>
+          <input type="date" id="saleDate" class="form-control" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="saleType">Tipo de Saída</label>
+          <select id="saleType" class="form-control">
+            <option value="venda">Venda / Aplicação Clínica</option>
+            <option value="cortesia">Cortesia / Uso Interno</option>
+            <option value="perda">Perda / Vencimento</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="salePayment">Forma de Pagamento</label>
+          <select id="salePayment" class="form-control">
+            <option value="Pix">Pix</option>
+            <option value="Cartão Crédito">Cartão Crédito</option>
+            <option value="Cartão Débito">Cartão Débito</option>
+            <option value="Dinheiro">Dinheiro</option>
+            <option value="Transferência">Transferência</option>
+            <option value="Não se aplica">Não se aplica</option>
+          </select>
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label">Adicionar Protocolos &amp; Lotes à Saída</label>
+          <div class="add-item-bar">
+            <div class="form-group" style="flex: 2; min-width: 170px;">
+              <select id="saleProductSelect" class="form-control"></select>
+            </div>
+            <div class="form-group" style="flex: 1.5; min-width: 150px;">
+              <select id="saleBatchSelect" class="form-control"></select>
+            </div>
+            <div class="form-group" style="width: 76px;">
+              <input type="number" id="saleItemQty" class="form-control" min="1" value="1" title="Qtd doses" />
+            </div>
+            <div class="form-group" style="width: 108px;">
+              <input type="number" id="saleItemPrice" class="form-control" step="0.01" min="0" title="Valor unitário R$" />
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="saleAddItemBtn" style="height: 43px;">+ Item</button>
+          </div>
+          <div id="saleDraftItemsList" class="draft-items-list" style="margin-top: 10px;"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="saleDiscount">Desconto (R$)</label>
+          <input type="number" id="saleDiscount" class="form-control" step="0.01" min="0" value="0" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Valor Final da Saída</label>
+          <div class="total-highlight-box" id="saleDraftTotal">R$ 0,00</div>
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="saleNotes">Observações</label>
+          <input type="text" id="saleNotes" class="form-control" placeholder="Opcional — ex.: protocolo 1ª sessão, retorno em 15 dias" />
+        </div>
+
+        <div class="form-group full" style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px;">
+          <button type="button" class="btn btn-ghost btn-sm" id="cancelSaleModalBtn">Cancelar</button>
+          <button type="submit" class="btn btn-gold">Confirmar Saída &amp; Dar Baixa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PAPEL TIMBRADO DO ORÇAMENTO ==================== -->
+  <div id="quotePaperModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width: 860px; padding: 24px;">
+      <button class="modal-close no-print" id="closeQuotePaperModal" aria-label="Fechar">✕</button>
+
+      <div class="quote-paper-actions no-print">
+        <button type="button" class="btn btn-gold btn-sm" id="shareQuoteImageBtn">🖼️ Baixar / Enviar Imagem (PNG)</button>
+        <button type="button" class="btn btn-outline btn-sm" id="printQuotePdfBtn">🖨️ Salvar PDF / Imprimir</button>
+        <button type="button" class="btn btn-whatsapp btn-sm" id="sendQuoteWhatsAppBtn">📱 Enviar no WhatsApp</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="convertQuoteToSaleBtn">✅ Aprovar e Dar Baixa</button>
+      </div>
+
+      <div id="quotePaperDocument" class="quote-paper"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RELATÓRIO DE VENDAS PARA IMPRESSÃO / PDF ==================== -->
+  <div id="salesPrintModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width: 900px; padding: 24px;">
+      <button class="modal-close no-print" id="closeSalesPrintModal" aria-label="Fechar">✕</button>
+      <div class="quote-paper-actions no-print">
+        <button type="button" class="btn btn-gold btn-sm" id="triggerPrintSalesBtn">🖨️ Imprimir / Salvar em PDF</button>
+      </div>
+      <div id="salesPrintDocument" class="quote-paper"></div>
     </div>
   </div>
 
@@ -529,21 +816,20 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="editStock">Estoque Atual (doses)</label>
-          <input type="number" id="editStock" class="form-control" min="0" required />
-        </div>
-        <div class="form-group">
           <label class="form-label" for="editMinStock">Estoque Mínimo (alerta)</label>
           <input type="number" id="editMinStock" class="form-control" min="0" required />
         </div>
-
         <div class="form-group">
-          <label class="form-label" for="editBatch">Lote</label>
-          <input type="text" id="editBatch" class="form-control" placeholder="Ex.: LT-2026A01" />
+          <label class="form-label">Total em Estoque (soma dos lotes)</label>
+          <div class="total-highlight-box" id="editTotalStockDisplay" style="height: 43px;">0 doses</div>
         </div>
-        <div class="form-group">
-          <label class="form-label" for="editExpiry">Validade</label>
-          <input type="date" id="editExpiry" class="form-control" />
+
+        <div class="form-group full">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px;">
+            <label class="form-label" style="margin: 0;">Lotes &amp; Validades (adicione quantos lotes quiser)</label>
+            <button type="button" class="btn btn-outline btn-sm" id="addBatchRowBtn">+ Adicionar Lote</button>
+          </div>
+          <div id="editBatchesContainer" class="batches-editor-list"></div>
         </div>
 
         <div class="form-group">
@@ -627,7 +913,7 @@
   <!-- TOASTS -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="js/catalog-data.js?v=3"></script>
-  <script src="js/app.js?v=3"></script>
+  <script src="js/catalog-data.js?v=6"></script>
+  <script src="js/app.js?v=6"></script>
 </body>
 </html>

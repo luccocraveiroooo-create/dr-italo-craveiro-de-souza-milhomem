@@ -125,6 +125,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 5,
     batch: "LT-2026A01",
     expiry: "2027-08-30",
+    batches: [
+      { id: "bat_lt_2026a01", code: "LT-2026A01", expiry: "2027-08-30", qty: 14 }
+    ],
     costPrice: 48.0,
     salePrice: 160.0,
     visible: true,
@@ -150,6 +153,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 4,
     batch: "LT-2026A02",
     expiry: "2027-07-15",
+    batches: [
+      { id: "bat_lt_2026a02", code: "LT-2026A02", expiry: "2027-07-15", qty: 9 }
+    ],
     costPrice: 75.0,
     salePrice: 240.0,
     visible: true,
@@ -175,6 +181,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 5,
     batch: "LT-2026B03",
     expiry: "2027-06-20",
+    batches: [
+      { id: "bat_lt_2026b03", code: "LT-2026B03", expiry: "2027-06-20", qty: 12 }
+    ],
     costPrice: 52.0,
     salePrice: 180.0,
     visible: true,
@@ -200,6 +209,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 6,
     batch: "LT-2026C04",
     expiry: "2027-09-10",
+    batches: [
+      { id: "bat_lt_2026c04", code: "LT-2026C04", expiry: "2027-09-10", qty: 16 }
+    ],
     costPrice: 64.0,
     salePrice: 210.0,
     visible: true,
@@ -225,6 +237,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 5,
     batch: "LT-2026D05",
     expiry: "2027-10-01",
+    batches: [
+      { id: "bat_lt_2026d05", code: "LT-2026D05", expiry: "2027-10-01", qty: 18 }
+    ],
     costPrice: 45.0,
     salePrice: 150.0,
     visible: true,
@@ -249,6 +264,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 4,
     batch: "LT-2026E06",
     expiry: "2027-05-18",
+    batches: [
+      { id: "bat_lt_2026e06", code: "LT-2026E06", expiry: "2027-05-18", qty: 11 }
+    ],
     costPrice: 68.0,
     salePrice: 220.0,
     visible: true,
@@ -274,6 +292,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 4,
     batch: "LT-2026F07",
     expiry: "2027-06-30",
+    batches: [
+      { id: "bat_lt_2026f07", code: "LT-2026F07", expiry: "2027-06-30", qty: 10 }
+    ],
     costPrice: 55.0,
     salePrice: 185.0,
     visible: true,
@@ -299,6 +320,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 5,
     batch: "LT-2026G08",
     expiry: "2027-08-12",
+    batches: [
+      { id: "bat_lt_2026g08", code: "LT-2026G08", expiry: "2027-08-12", qty: 13 }
+    ],
     costPrice: 58.0,
     salePrice: 190.0,
     visible: true,
@@ -324,6 +348,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 6,
     batch: "LT-2026H09",
     expiry: "2027-11-20",
+    batches: [
+      { id: "bat_lt_2026h09", code: "LT-2026H09", expiry: "2027-11-20", qty: 22 }
+    ],
     costPrice: 36.0,
     salePrice: 130.0,
     visible: true,
@@ -348,6 +375,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 4,
     batch: "LT-2026I10",
     expiry: "2027-04-25",
+    batches: [
+      { id: "bat_lt_2026i10", code: "LT-2026I10", expiry: "2027-04-25", qty: 7 }
+    ],
     costPrice: 72.0,
     salePrice: 230.0,
     visible: true,
@@ -373,6 +403,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 5,
     batch: "LT-2026J11",
     expiry: "2027-09-05",
+    batches: [
+      { id: "bat_lt_2026j11", code: "LT-2026J11", expiry: "2027-09-05", qty: 15 }
+    ],
     costPrice: 54.0,
     salePrice: 175.0,
     visible: true,
@@ -398,6 +431,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 4,
     batch: "LT-2026K12",
     expiry: "2027-07-10",
+    batches: [
+      { id: "bat_lt_2026k12", code: "LT-2026K12", expiry: "2027-07-10", qty: 8 }
+    ],
     costPrice: 78.0,
     salePrice: 250.0,
     visible: true,
@@ -423,6 +459,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 5,
     batch: "LT-2026L13",
     expiry: "2027-08-22",
+    batches: [
+      { id: "bat_lt_2026l13", code: "LT-2026L13", expiry: "2027-08-22", qty: 14 }
+    ],
     costPrice: 56.0,
     salePrice: 185.0,
     visible: true,
@@ -448,6 +487,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 5,
     batch: "LT-2026M14",
     expiry: "2027-02-10",
+    batches: [
+      { id: "bat_lt_2026m14", code: "LT-2026M14", expiry: "2027-02-10", qty: 4 }
+    ],
     costPrice: 62.0,
     salePrice: 200.0,
     visible: true,
@@ -473,6 +515,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 5,
     batch: "LT-2026N15",
     expiry: "2027-09-18",
+    batches: [
+      { id: "bat_lt_2026n15", code: "LT-2026N15", expiry: "2027-09-18", qty: 17 }
+    ],
     costPrice: 49.0,
     salePrice: 165.0,
     visible: true,
@@ -498,6 +543,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 5,
     batch: "LT-2026O16",
     expiry: "2027-10-12",
+    batches: [
+      { id: "bat_lt_2026o16", code: "LT-2026O16", expiry: "2027-10-12", qty: 15 }
+    ],
     costPrice: 55.0,
     salePrice: 185.0,
     visible: true,
@@ -523,6 +571,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 5,
     batch: "LT-2026P17",
     expiry: "2027-08-05",
+    batches: [
+      { id: "bat_lt_2026p17", code: "LT-2026P17", expiry: "2027-08-05", qty: 19 }
+    ],
     costPrice: 38.0,
     salePrice: 135.0,
     visible: true,
@@ -548,6 +599,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 6,
     batch: "LT-2026Q18",
     expiry: "2027-11-01",
+    batches: [
+      { id: "bat_lt_2026q18", code: "LT-2026Q18", expiry: "2027-11-01", qty: 20 }
+    ],
     costPrice: 32.0,
     salePrice: 120.0,
     visible: true,
@@ -573,6 +627,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 5,
     batch: "LT-2026R19",
     expiry: "2027-09-28",
+    batches: [
+      { id: "bat_lt_2026r19", code: "LT-2026R19", expiry: "2027-09-28", qty: 16 }
+    ],
     costPrice: 34.0,
     salePrice: 125.0,
     visible: true,
@@ -598,6 +655,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 5,
     batch: "LT-2026S20",
     expiry: "2027-07-30",
+    batches: [
+      { id: "bat_lt_2026s20", code: "LT-2026S20", expiry: "2027-07-30", qty: 14 }
+    ],
     costPrice: 54.0,
     salePrice: 180.0,
     visible: true,
@@ -623,6 +683,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 8,
     batch: "LT-2026T21",
     expiry: "2027-12-15",
+    batches: [
+      { id: "bat_lt_2026t21", code: "LT-2026T21", expiry: "2027-12-15", qty: 25 }
+    ],
     costPrice: 30.0,
     salePrice: 115.0,
     visible: true,
@@ -647,6 +710,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 4,
     batch: "LT-2026U22",
     expiry: "2027-06-15",
+    batches: [
+      { id: "bat_lt_2026u22", code: "LT-2026U22", expiry: "2027-06-15", qty: 11 }
+    ],
     costPrice: 46.0,
     salePrice: 155.0,
     visible: true,
@@ -672,6 +738,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 5,
     batch: "LT-2026V23",
     expiry: "2027-08-19",
+    batches: [
+      { id: "bat_lt_2026v23", code: "LT-2026V23", expiry: "2027-08-19", qty: 13 }
+    ],
     costPrice: 72.0,
     salePrice: 235.0,
     visible: true,
@@ -697,6 +766,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 5,
     batch: "LT-2026W24",
     expiry: "2027-10-05",
+    batches: [
+      { id: "bat_lt_2026w24", code: "LT-2026W24", expiry: "2027-10-05", qty: 18 }
+    ],
     costPrice: 40.0,
     salePrice: 140.0,
     visible: true,
@@ -722,6 +794,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 5,
     batch: "LT-2026X25",
     expiry: "2027-07-22",
+    batches: [
+      { id: "bat_lt_2026x25", code: "LT-2026X25", expiry: "2027-07-22", qty: 15 }
+    ],
     costPrice: 38.0,
     salePrice: 135.0,
     visible: true,
@@ -746,6 +821,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 6,
     batch: "LT-2026Y26",
     expiry: "2027-11-12",
+    batches: [
+      { id: "bat_lt_2026y26", code: "LT-2026Y26", expiry: "2027-11-12", qty: 24 }
+    ],
     costPrice: 35.0,
     salePrice: 130.0,
     visible: true,
@@ -771,6 +849,9 @@ window.ICSM_INITIAL_PRODUCTS = [
     minStock: 6,
     batch: "LT-2026Z27",
     expiry: "2027-01-20",
+    batches: [
+      { id: "bat_lt_2026z27", code: "LT-2026Z27", expiry: "2027-01-20", qty: 3 }
+    ],
     costPrice: 44.0,
     salePrice: 155.0,
     visible: true,
