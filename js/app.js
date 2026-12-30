@@ -531,7 +531,7 @@
         <div style="text-align: center; padding: 48px 16px; color: var(--text-secondary);">
           <div style="font-size: 2rem; margin-bottom: 10px;">💉</div>
           <p style="font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">Sua lista está vazia</p>
-          <p style="font-size: 0.84rem;">Inclua os protocolos de seu interesse para enviar tudo organizado no WhatsApp do Dr. Ítalo.</p>
+          <p style="font-size: 0.84rem;">Inclua os protocolos de seu interesse para enviar tudo organizado no WhatsApp do Dr. Italo.</p>
         </div>
       `;
       summary.innerHTML = `<span>Total de itens</span><span style="color: var(--gold-200);">0</span>`;
@@ -1423,7 +1423,7 @@
     ctx.textAlign = "center";
     ctx.fillText("ICSM", cx, cy + 10);
 
-    // Dados do Dr. Ítalo
+    // Dados do Dr. Italo
     ctx.textAlign = "left";
     ctx.fillStyle = "#F6DE97";
     ctx.font = "bold 32px Georgia, serif";
@@ -2331,7 +2331,7 @@
         sessionStorage.setItem("icsm_admin_auth", "1");
         document.getElementById("pinModal").classList.add("hidden");
         switchView(true);
-        showToast("Bem-vindo ao PAINEL ADMIN, Dr. Ítalo!");
+        showToast("Bem-vindo ao PAINEL ADMIN, Dr. Italo!");
       } else {
         document.getElementById("pinErrorMsg").classList.remove("hidden");
       }

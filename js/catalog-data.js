@@ -1,12 +1,12 @@
 /**
- * Catálogo Oficial — Dr. Ítalo Craveiro de Souza Milhomem
+ * Catálogo Oficial — Dr. Italo Craveiro de Souza Milhomem
  * Farmacêutico Clínico | CRF-TO 4106 | RQE: 24872-09
  * Suplementação Injetável — Protocolos Personalizados
  */
 
 window.ICSM_CLINIC_INFO = {
-  doctorName: "Dr. Ítalo Craveiro de Souza Milhomem",
-  shortName: "Ítalo Craveiro de Souza Milhomem",
+  doctorName: "Dr. Italo Craveiro de Souza Milhomem",
+  shortName: "Italo Craveiro de Souza Milhomem",
   monogram: "ICSM",
   title: "Farmacêutico Clínico",
   crf: "CRF-TO 4106",

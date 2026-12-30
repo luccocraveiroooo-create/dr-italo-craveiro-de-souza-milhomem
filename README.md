@@ -1,6 +1,6 @@
-# Dr. Ítalo Craveiro de Souza Milhomem — Catálogo & Controle de Estoque
+# Dr. Italo Craveiro de Souza Milhomem — Catálogo & Controle de Estoque
 
-Catálogo digital de **Suplementação Injetável** e **Painel Administrativo de Controle de Estoque** desenvolvido para o **Dr. Ítalo Craveiro de Souza Milhomem** — Farmacêutico Clínico (`CRF-TO 4106 | RQE: 24872-09`).
+Catálogo digital de **Suplementação Injetável** e **Painel Administrativo de Controle de Estoque** desenvolvido para o **Dr. Italo Craveiro de Souza Milhomem** — Farmacêutico Clínico (`CRF-TO 4106 | RQE: 24872-09`).
 
 ## Acesso Online
 - **Site em produção (Netlify):** https://dr-italo-craveiro-de-souza-milhomem.netlify.app
