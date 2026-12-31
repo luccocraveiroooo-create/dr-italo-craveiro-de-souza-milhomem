@@ -32,6 +32,7 @@
     settings: {
       showPrices: false,
       showExactStock: false,
+      hideAdminValues: false,
       pin: CLINIC.defaultPin
     },
     cart: [],
@@ -303,11 +304,43 @@
   }
 
   // ==================== HELPERS ====================
-  function formatCurrency(val) {
+  let bypassPrivacyMask = false;
+
+  function formatMoneyRaw(val) {
     return Number(val || 0).toLocaleString("pt-BR", {
       style: "currency",
       currency: "BRL"
     });
+  }
+
+  function formatCurrency(val) {
+    if (!bypassPrivacyMask && state.isAdmin && state.settings.hideAdminValues) {
+      return "R$ •••••";
+    }
+    return formatMoneyRaw(val);
+  }
+
+  function syncPrivacyToggleUI() {
+    const hidden = !!state.settings.hideAdminValues;
+    const eyeOpenSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
+    const eyeOffSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
+
+    document.querySelectorAll("[data-toggle-privacy]").forEach((btn) => {
+      btn.classList.toggle("is-hidden-mode", hidden);
+      const iconSlot = btn.querySelector(".eye-icon-slot");
+      const labelSlot = btn.querySelector(".eye-label-slot");
+      if (iconSlot) iconSlot.innerHTML = hidden ? eyeOffSvg : eyeOpenSvg;
+      if (labelSlot) labelSlot.textContent = hidden ? "Mostrar Valores" : "Ocultar Valores";
+      btn.setAttribute("aria-pressed", hidden ? "true" : "false");
+    });
+  }
+
+  function toggleAdminValuesPrivacy() {
+    state.settings.hideAdminValues = !state.settings.hideAdminValues;
+    saveSettings();
+    syncPrivacyToggleUI();
+    renderAdminDashboard();
+    showToast(state.settings.hideAdminValues ? "Valores financeiros ocultados (Modo Privacidade)." : "Valores financeiros visíveis novamente.");
   }
 
   function shouldShowPrice(product) {
@@ -840,6 +873,7 @@
   }
 
   function renderAdminDashboard() {
+    syncPrivacyToggleUI();
     renderAdminKPIs();
     renderAdminTable();
     renderClientsDashboard();
@@ -1636,6 +1670,15 @@
   }
 
   function openQuotePaperModal(quote) {
+    bypassPrivacyMask = true;
+    try {
+      return _openQuotePaperModalInner(quote);
+    } finally {
+      bypassPrivacyMask = false;
+    }
+  }
+
+  function _openQuotePaperModalInner(quote) {
     state.activeQuotePaper = quote;
     const doc = document.getElementById("quotePaperDocument");
 
@@ -1771,6 +1814,15 @@
   }
 
   async function downloadOrShareQuotePNG(quote) {
+    bypassPrivacyMask = true;
+    try {
+      return await _downloadOrShareQuotePNGInner(quote);
+    } finally {
+      bypassPrivacyMask = false;
+    }
+  }
+
+  async function _downloadOrShareQuotePNGInner(quote) {
     if (!quote) return;
     const W = 1240;
     const rowHeight = 74;
@@ -2058,14 +2110,14 @@
       ""
     ];
     quote.items.forEach((item, idx) => {
-      lines.push(`${idx + 1}. *${item.name}* (${item.concentration}) — ${item.qty}x ${formatCurrency(item.unitPrice)} = *${formatCurrency(item.qty * item.unitPrice)}*`);
+      lines.push(`${idx + 1}. *${item.name}* (${item.concentration}) — ${item.qty}x ${formatMoneyRaw(item.unitPrice)} = *${formatMoneyRaw(item.qty * item.unitPrice)}*`);
     });
     lines.push("");
     if (quote.discount > 0) {
-      lines.push(`Subtotal: ${formatCurrency(quote.subtotal)}`);
-      lines.push(`Desconto especial: − ${formatCurrency(quote.discount)}`);
+      lines.push(`Subtotal: ${formatMoneyRaw(quote.subtotal)}`);
+      lines.push(`Desconto especial: − ${formatMoneyRaw(quote.discount)}`);
     }
-    lines.push(`*VALOR TOTAL: ${formatCurrency(quote.total)}*`);
+    lines.push(`*VALOR TOTAL: ${formatMoneyRaw(quote.total)}*`);
     lines.push(`Condições: ${quote.payment}`);
     lines.push(`Válido até: ${formatDateBR(quote.validUntil)}`);
     if (quote.notes) lines.push("", `_${quote.notes}_`);
@@ -2316,15 +2368,16 @@
     return { label: "—", badge: "badge-cat", short: "N/A" };
   }
 
-  function getFilteredSales() {
+  function getFilteredSales(opts) {
+    const ignoreType = opts && opts.ignoreTypeFilter;
     const today = getTodayISO();
     const d7 = addDaysISO(today, -6);
     const monthStart = today.slice(0, 7) + "-01";
     const q = state.salesSearch.trim().toLowerCase();
 
     return state.sales.filter((s) => {
-      if (state.salesTypeFilter !== "all" && s.type !== state.salesTypeFilter) return false;
-      if (state.salesPaymentStatusFilter !== "all" && s.paymentStatus !== state.salesPaymentStatusFilter) return false;
+      if (!ignoreType && state.salesTypeFilter !== "all" && s.type !== state.salesTypeFilter) return false;
+      if (!ignoreType && state.salesPaymentStatusFilter !== "all" && s.paymentStatus !== state.salesPaymentStatusFilter) return false;
 
       const sDate = String(s.date || "").slice(0, 10);
       if (state.salesDateFrom && sDate < state.salesDateFrom) return false;
@@ -2448,49 +2501,59 @@
       </div>
     `;
 
-    // Detalhamento com barras proporcionais de Saídas Sem Venda (Doações, Uso/Consumo, Perda/Roubo)
+    // Detalhamento clicável (filtro rápido) de Saídas Sem Venda (Doações, Uso/Consumo, Perda/Roubo)
     if (nonSaleBox) {
-      const doacaoCost = sumCost(doacoesList);
-      const doacaoRetail = sumRetail(doacoesList);
-      const doacaoDoses = sumDoses(doacoesList);
+      const periodAllSales = getFilteredSales({ ignoreTypeFilter: true });
+      const allDoacoes = periodAllSales.filter((s) => s.type === "doacao" || s.type === "cortesia");
+      const allUso = periodAllSales.filter((s) => s.type === "uso");
+      const allPerdas = periodAllSales.filter((s) => s.type === "perda");
+      const allNonSaleCost = sumCost(allDoacoes) + sumCost(allUso) + sumCost(allPerdas);
 
-      const usoCost = sumCost(usoList);
-      const usoRetail = sumRetail(usoList);
-      const usoDoses = sumDoses(usoList);
+      const doacaoCost = sumCost(allDoacoes);
+      const doacaoRetail = sumRetail(allDoacoes);
+      const doacaoDoses = sumDoses(allDoacoes);
 
-      const perdaCost = sumCost(perdasList);
-      const perdaRetail = sumRetail(perdasList);
-      const perdaDoses = sumDoses(perdasList);
+      const usoCost = sumCost(allUso);
+      const usoRetail = sumRetail(allUso);
+      const usoDoses = sumDoses(allUso);
 
-      const pct = (val) => (nonSaleCost > 0 ? Math.round((val / nonSaleCost) * 100) : 0);
+      const perdaCost = sumCost(allPerdas);
+      const perdaRetail = sumRetail(allPerdas);
+      const perdaDoses = sumDoses(allPerdas);
+
+      const pct = (val) => (allNonSaleCost > 0 ? Math.round((val / allNonSaleCost) * 100) : 0);
+      const activeType = state.salesTypeFilter;
 
       nonSaleBox.innerHTML = `
-        <div class="nonsale-card type-doacao">
+        <div class="nonsale-card type-doacao clickable-filter ${activeType === "doacao" ? "is-active" : ""}" data-filter-nonsale="doacao" role="button" tabindex="0" title="Clique para filtrar somente Doações / Cortesias">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span class="nonsale-title" style="color: #38bdf8;">🎁 Doações / Cortesias</span>
             <span style="font-size:0.75rem; font-weight:700; color:#7dd3fc;">${pct(doacaoCost)}%</span>
           </div>
           <div class="nonsale-cost" style="color: #7dd3fc;">${formatCurrency(doacaoCost)} <span style="font-size: 0.72rem; font-family: var(--font-sans); color: var(--text-secondary);">custo</span></div>
           <div class="nonsale-bar-track"><div class="nonsale-bar-fill" style="width:${pct(doacaoCost)}%; background:#38bdf8;"></div></div>
-          <div class="nonsale-meta">${doacaoDoses} ${doacaoDoses === 1 ? "dose" : "doses"} (${doacoesList.length} reg.) • Equiv. venda: <strong>${formatCurrency(doacaoRetail)}</strong></div>
+          <div class="nonsale-meta">${doacaoDoses} ${doacaoDoses === 1 ? "dose" : "doses"} (${allDoacoes.length} reg.) • Equiv. venda: <strong>${formatCurrency(doacaoRetail)}</strong></div>
+          <div class="nonsale-filter-hint" style="color: #7dd3fc;">${activeType === "doacao" ? "✓ Filtro ativo (clique para mostrar tudo)" : "🔎 Clique para ver somente Doações"}</div>
         </div>
-        <div class="nonsale-card type-uso">
+        <div class="nonsale-card type-uso clickable-filter ${activeType === "uso" ? "is-active" : ""}" data-filter-nonsale="uso" role="button" tabindex="0" title="Clique para filtrar somente Uso / Consumo Próprio">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span class="nonsale-title" style="color: #fbbf24;">💉 Uso / Consumo Próprio</span>
             <span style="font-size:0.75rem; font-weight:700; color:#fcd34d;">${pct(usoCost)}%</span>
           </div>
           <div class="nonsale-cost" style="color: #fcd34d;">${formatCurrency(usoCost)} <span style="font-size: 0.72rem; font-family: var(--font-sans); color: var(--text-secondary);">custo</span></div>
           <div class="nonsale-bar-track"><div class="nonsale-bar-fill" style="width:${pct(usoCost)}%; background:#f59e0b;"></div></div>
-          <div class="nonsale-meta">${usoDoses} ${usoDoses === 1 ? "dose" : "doses"} (${usoList.length} reg.) • Equiv. venda: <strong>${formatCurrency(usoRetail)}</strong></div>
+          <div class="nonsale-meta">${usoDoses} ${usoDoses === 1 ? "dose" : "doses"} (${allUso.length} reg.) • Equiv. venda: <strong>${formatCurrency(usoRetail)}</strong></div>
+          <div class="nonsale-filter-hint" style="color: #fcd34d;">${activeType === "uso" ? "✓ Filtro ativo (clique para mostrar tudo)" : "🔎 Clique para ver somente Uso Próprio"}</div>
         </div>
-        <div class="nonsale-card type-perda">
+        <div class="nonsale-card type-perda clickable-filter ${activeType === "perda" ? "is-active" : ""}" data-filter-nonsale="perda" role="button" tabindex="0" title="Clique para filtrar somente Perda / Roubo / Vencimento">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span class="nonsale-title" style="color: #f87171;">⚠️ Perda / Roubo / Venc.</span>
             <span style="font-size:0.75rem; font-weight:700; color:#fca5a5;">${pct(perdaCost)}%</span>
           </div>
           <div class="nonsale-cost" style="color: #fca5a5;">${formatCurrency(perdaCost)} <span style="font-size: 0.72rem; font-family: var(--font-sans); color: var(--text-secondary);">custo</span></div>
           <div class="nonsale-bar-track"><div class="nonsale-bar-fill" style="width:${pct(perdaCost)}%; background:#ef4444;"></div></div>
-          <div class="nonsale-meta">${perdaDoses} ${perdaDoses === 1 ? "dose" : "doses"} (${perdasList.length} reg.) • Deixou de faturar: <strong>${formatCurrency(perdaRetail)}</strong></div>
+          <div class="nonsale-meta">${perdaDoses} ${perdaDoses === 1 ? "dose" : "doses"} (${allPerdas.length} reg.) • Deixou de faturar: <strong>${formatCurrency(perdaRetail)}</strong></div>
+          <div class="nonsale-filter-hint" style="color: #fca5a5;">${activeType === "perda" ? "✓ Filtro ativo (clique para mostrar tudo)" : "🔎 Clique para ver somente Perdas/Quebras"}</div>
         </div>
       `;
     }
@@ -2749,6 +2812,15 @@
   }
 
   function openSalesPrintModal() {
+    bypassPrivacyMask = true;
+    try {
+      return _openSalesPrintModalInner();
+    } finally {
+      bypassPrivacyMask = false;
+    }
+  }
+
+  function _openSalesPrintModalInner() {
     const list = getFilteredSales();
     const entriesList = getFilteredEntries();
 
@@ -3366,9 +3438,9 @@
     ];
     openSales.forEach((s) => {
       const itemsTxt = (s.items || []).map((i) => `${i.qty}x ${i.name}`).join(" + ");
-      lines.push(`• ${formatDateBR(s.date)}: ${itemsTxt} — Falta: *${formatCurrency(s.pendingAmount)}*`);
+      lines.push(`• ${formatDateBR(s.date)}: ${itemsTxt} — Falta: *${formatMoneyRaw(s.pendingAmount)}*`);
     });
-    lines.push("", `*TOTAL EM ABERTO: ${formatCurrency(client.totalPending)}*`, "", "Qualquer dúvida estou à disposição!");
+    lines.push("", `*TOTAL EM ABERTO: ${formatMoneyRaw(client.totalPending)}*`, "", "Qualquer dúvida estou à disposição!");
     window.open(`https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
   }
 
@@ -3670,6 +3742,11 @@
       if (isAuthenticated() && window.location.hash === "#painel-admin" && !state.isAdmin) {
         switchView(true, false);
       }
+    });
+
+    // Botões Olhinho (Modo Privacidade — ocultar/mostrar valores R$)
+    document.querySelectorAll("[data-toggle-privacy]").forEach((btn) => {
+      btn.addEventListener("click", toggleAdminValuesPrivacy);
     });
 
     // Atalhos rápidos no topo do Admin
@@ -4019,6 +4096,42 @@
       state.salesTypeFilter = e.target.value;
       renderSalesReport();
     });
+
+    // Clique nos 3 cards de Saídas Sem Venda (Doação, Uso Próprio, Perda/Roubo) para filtrar rapidamente
+    const nonSaleGrid = document.getElementById("nonSaleBreakdownGrid");
+    if (nonSaleGrid) {
+      const handleNonSaleFilterClick = (card) => {
+        const type = card.dataset.filterNonsale;
+        const nextType = state.salesTypeFilter === type ? "all" : type;
+        state.salesTypeFilter = nextType;
+        state.salesPaymentStatusFilter = "all";
+        const typeSel = document.getElementById("salesTypeFilter");
+        if (typeSel) typeSel.value = nextType;
+        const paySel = document.getElementById("salesPaymentStatusFilter");
+        if (paySel) paySel.value = "all";
+        renderSalesReport();
+        if (nextType !== "all") {
+          const tableEl = document.getElementById("adminSalesTableBody");
+          if (tableEl) tableEl.closest(".table-wrap").scrollIntoView({ behavior: "smooth", block: "start" });
+          showToast(`Filtrado: somente ${getSaleTypeMeta(nextType).label}`);
+        } else {
+          showToast("Filtro limpo: exibindo todas as saídas.");
+        }
+      };
+      nonSaleGrid.addEventListener("click", (e) => {
+        const card = e.target.closest("[data-filter-nonsale]");
+        if (card) handleNonSaleFilterClick(card);
+      });
+      nonSaleGrid.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          const card = e.target.closest("[data-filter-nonsale]");
+          if (card) {
+            e.preventDefault();
+            handleNonSaleFilterClick(card);
+          }
+        }
+      });
+    }
     const payFilterEl = document.getElementById("salesPaymentStatusFilter");
     if (payFilterEl) {
       payFilterEl.addEventListener("change", (e) => {

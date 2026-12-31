@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=11" />
+  <link rel="stylesheet" href="css/styles.css?v=12" />
 </head>
 <body>
 
@@ -305,6 +305,10 @@
         </div>
 
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-outline btn-sm privacy-eye-btn" id="togglePrivacyValuesBtn" data-toggle-privacy title="Ocultar ou exibir valores financeiros (Modo Privacidade)">
+            <span class="eye-icon-slot"></span>
+            <span class="eye-label-slot">Ocultar Valores</span>
+          </button>
           <button class="btn btn-gold btn-sm" id="quickEntryBtn">📥 Registrar Entrada</button>
           <button class="btn btn-gold btn-sm" id="quickSaleBtn">💰 Registrar Saída / Venda</button>
           <button class="btn btn-outline btn-sm" id="quickQuoteBtn">📋 Novo Orçamento</button>
@@ -370,6 +374,13 @@
 
       <!-- ABA 1B: CLIENTES, CONTAS A RECEBER & DEVEDORES -->
       <div id="tabClients" class="hidden">
+        <div class="privacy-section-bar">
+          <span style="font-size: 0.78rem; color: var(--text-muted);">Resumo financeiro de clientes e contas a receber</span>
+          <button type="button" class="btn btn-ghost btn-sm privacy-eye-btn" data-toggle-privacy title="Ocultar ou exibir valores em R$">
+            <span class="eye-icon-slot"></span>
+            <span class="eye-label-slot">Ocultar Valores</span>
+          </button>
+        </div>
         <div class="kpi-grid" id="clientsKpis"></div>
 
         <div class="admin-toolbar" style="background: var(--bg-card); border: 1px solid var(--gold-border); border-radius: 18px; padding: 16px;">
@@ -578,6 +589,13 @@
         </div>
 
         <!-- KPIs Financeiros do Período -->
+        <div class="privacy-section-bar">
+          <span style="font-size: 0.78rem; color: var(--text-muted);">Resumo financeiro do período selecionado</span>
+          <button type="button" class="btn btn-ghost btn-sm privacy-eye-btn" data-toggle-privacy title="Ocultar ou exibir valores em R$">
+            <span class="eye-icon-slot"></span>
+            <span class="eye-label-slot">Ocultar Valores</span>
+          </button>
+        </div>
         <div class="kpi-grid" id="salesKpis"></div>
 
         <!-- Detalhamento de Saídas Sem Venda (Doações, Uso Próprio, Perdas) -->
@@ -1291,8 +1309,8 @@
   <!-- TOASTS -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="js/catalog-data.js?v=11"></script>
-  <script src="js/spreadsheet-data.js?v=11"></script>
-  <script src="js/app.js?v=11"></script>
+  <script src="js/catalog-data.js?v=12"></script>
+  <script src="js/spreadsheet-data.js?v=12"></script>
+  <script src="js/app.js?v=12"></script>
 </body>
 </html>

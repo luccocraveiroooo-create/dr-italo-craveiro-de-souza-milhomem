@@ -2192,3 +2192,66 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==================== MODO PRIVACIDADE (OLHINHO) ==================== */
+.privacy-section-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.privacy-eye-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.2s ease;
+}
+
+.privacy-eye-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.privacy-eye-btn.is-hidden-mode {
+  background: rgba(212, 166, 68, 0.18);
+  border-color: var(--gold-300);
+  color: var(--gold-100);
+}
+
+/* Cards clicáveis de filtro (Doação, Uso Próprio, Perda/Roubo) */
+.nonsale-card.clickable-filter {
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  user-select: none;
+}
+
+.nonsale-card.clickable-filter:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+.nonsale-card.type-doacao.is-active {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45), 0 12px 26px rgba(56, 189, 248, 0.18);
+}
+
+.nonsale-card.type-uso.is-active {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45), 0 12px 26px rgba(245, 158, 11, 0.18);
+}
+
+.nonsale-card.type-perda.is-active {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.45), 0 12px 26px rgba(239, 68, 68, 0.18);
+}
+
+.nonsale-filter-hint {
+  margin-top: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
