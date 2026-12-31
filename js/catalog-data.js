@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Catálogo Oficial — Dr. Italo Craveiro de Souza Milhomem
  * Farmacêutico Clínico | CRF-TO 4106 | RQE: 24872-09
  * Suplementação Injetável — Protocolos Personalizados
@@ -121,12 +121,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Melhora a absorção de cálcio", desc: "Ajuda na saúde óssea e na prevenção da osteoporose." }
     ],
     image: "assets/img/adek.jpg",
-    stock: 14,
+    stock: 0,
     minStock: 5,
-    batch: "LT-2026A01",
-    expiry: "2027-08-30",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026a01", code: "LT-2026A01", expiry: "2027-08-30", qty: 14 }
+      { id: "bat_lt_2026a01", code: "LT-2026A01", expiry: "", qty: 14 }
     ],
     costPrice: 48.0,
     salePrice: 160.0,
@@ -149,12 +149,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Suporte à pele e visão", desc: "Ação antioxidante e protetora das vitaminas A e E." }
     ],
     image: "assets/img/adek.jpg",
-    stock: 9,
+    stock: 0,
     minStock: 4,
-    batch: "LT-2026A02",
-    expiry: "2027-07-15",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026a02", code: "LT-2026A02", expiry: "2027-07-15", qty: 9 }
+      { id: "bat_lt_2026a02", code: "LT-2026A02", expiry: "", qty: 9 }
     ],
     costPrice: 75.0,
     salePrice: 240.0,
@@ -177,12 +177,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Contribui para a saúde hepática", desc: "Favorece a desintoxicação e o equilíbrio metabólico do fígado." }
     ],
     image: "assets/img/acido-alfa-lipoico.jpg",
-    stock: 12,
+    stock: 0,
     minStock: 5,
-    batch: "LT-2026B03",
-    expiry: "2027-06-20",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026b03", code: "LT-2026B03", expiry: "2027-06-20", qty: 12 }
+      { id: "bat_lt_2026b03", code: "LT-2026B03", expiry: "", qty: 12 }
     ],
     costPrice: 52.0,
     salePrice: 180.0,
@@ -205,12 +205,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Aumenta a disposição", desc: "Mais energia e vitalidade para a rotina diária." }
     ],
     image: "assets/img/booster-morosil.jpg",
-    stock: 16,
+    stock: 0,
     minStock: 6,
-    batch: "LT-2026C04",
-    expiry: "2027-09-10",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026c04", code: "LT-2026C04", expiry: "2027-09-10", qty: 16 }
+      { id: "bat_lt_2026c04", code: "LT-2026C04", expiry: "", qty: 16 }
     ],
     costPrice: 64.0,
     salePrice: 210.0,
@@ -233,12 +233,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Auxilia na recuperação global", desc: "Reduz o tempo de recuperação após esforços físicos intensos." }
     ],
     image: "assets/img/bcaa.jpg",
-    stock: 18,
+    stock: 0,
     minStock: 5,
-    batch: "LT-2026D05",
-    expiry: "2027-10-01",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026d05", code: "LT-2026D05", expiry: "2027-10-01", qty: 18 }
+      { id: "bat_lt_2026d05", code: "LT-2026D05", expiry: "", qty: 18 }
     ],
     costPrice: 45.0,
     salePrice: 150.0,
@@ -260,12 +260,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Melhora a função cerebral", desc: "Favorece a memória, o foco e a concentração." }
     ],
     image: "assets/img/coenzima-q10.jpg",
-    stock: 11,
+    stock: 0,
     minStock: 4,
-    batch: "LT-2026E06",
-    expiry: "2027-05-18",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026e06", code: "LT-2026E06", expiry: "2027-05-18", qty: 11 }
+      { id: "bat_lt_2026e06", code: "LT-2026E06", expiry: "", qty: 11 }
     ],
     costPrice: 68.0,
     salePrice: 220.0,
@@ -288,12 +288,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Alivia dores articulares", desc: "Auxilia na mobilidade articular e na qualidade de vida." }
     ],
     image: "assets/img/curcumina.jpg",
-    stock: 10,
+    stock: 0,
     minStock: 4,
-    batch: "LT-2026F07",
-    expiry: "2027-06-30",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026f07", code: "LT-2026F07", expiry: "2027-06-30", qty: 10 }
+      { id: "bat_lt_2026f07", code: "LT-2026F07", expiry: "", qty: 10 }
     ],
     costPrice: 55.0,
     salePrice: 185.0,
@@ -316,12 +316,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Ação regenerativa e anti-idade", desc: "Estimula a produção natural de colágeno no organismo." }
     ],
     image: "assets/img/colageno.jpg",
-    stock: 13,
+    stock: 0,
     minStock: 5,
-    batch: "LT-2026G08",
-    expiry: "2027-08-12",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026g08", code: "LT-2026G08", expiry: "2027-08-12", qty: 13 }
+      { id: "bat_lt_2026g08", code: "LT-2026G08", expiry: "", qty: 13 }
     ],
     costPrice: 58.0,
     salePrice: 190.0,
@@ -344,12 +344,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Combate o cansaço físico e mental", desc: "Auxilia na recuperação, reduz a fadiga e melhora o bem-estar geral." }
     ],
     image: "assets/img/complexo-b.jpg",
-    stock: 22,
+    stock: 0,
     minStock: 6,
-    batch: "LT-2026H09",
-    expiry: "2027-11-20",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026h09", code: "LT-2026H09", expiry: "2027-11-20", qty: 22 }
+      { id: "bat_lt_2026h09", code: "LT-2026H09", expiry: "", qty: 22 }
     ],
     costPrice: 36.0,
     salePrice: 130.0,
@@ -371,12 +371,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Melhora do rendimento físico e cognitivo", desc: "Mais vigor muscular, foco e recuperação diária." }
     ],
     image: "assets/img/capa-suplementacao.jpg",
-    stock: 7,
+    stock: 0,
     minStock: 4,
-    batch: "LT-2026I10",
-    expiry: "2027-04-25",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026i10", code: "LT-2026I10", expiry: "2027-04-25", qty: 7 }
+      { id: "bat_lt_2026i10", code: "LT-2026I10", expiry: "", qty: 7 }
     ],
     costPrice: 72.0,
     salePrice: 230.0,
@@ -399,12 +399,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Apoia a saúde geral", desc: "Contribui para mais energia, disposição e bem-estar." }
     ],
     image: "assets/img/morosil.jpg",
-    stock: 15,
+    stock: 0,
     minStock: 5,
-    batch: "LT-2026J11",
-    expiry: "2027-09-05",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026j11", code: "LT-2026J11", expiry: "2027-09-05", qty: 15 }
+      { id: "bat_lt_2026j11", code: "LT-2026J11", expiry: "", qty: 15 }
     ],
     costPrice: 54.0,
     salePrice: 175.0,
@@ -427,12 +427,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Mais disposição e qualidade de vida", desc: "Favorece o bem-estar físico e mental no dia a dia." }
     ],
     image: "assets/img/nadh.jpg",
-    stock: 8,
+    stock: 0,
     minStock: 4,
-    batch: "LT-2026K12",
-    expiry: "2027-07-10",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026k12", code: "LT-2026K12", expiry: "2027-07-10", qty: 8 }
+      { id: "bat_lt_2026k12", code: "LT-2026K12", expiry: "", qty: 8 }
     ],
     costPrice: 78.0,
     salePrice: 250.0,
@@ -455,12 +455,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Nutrição de dentro para fora", desc: "Atua diretamente no bulbo capilar, favorecendo o ciclo de crescimento." }
     ],
     image: "assets/img/pill-food-plus.jpg",
-    stock: 14,
+    stock: 0,
     minStock: 5,
-    batch: "LT-2026L13",
-    expiry: "2027-08-22",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026l13", code: "LT-2026L13", expiry: "2027-08-22", qty: 14 }
+      { id: "bat_lt_2026l13", code: "LT-2026L13", expiry: "", qty: 14 }
     ],
     costPrice: 56.0,
     salePrice: 185.0,
@@ -483,12 +483,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Melhora a disposição e o bem-estar", desc: "Promove mais qualidade de vida e rendimento diário." }
     ],
     image: "assets/img/ferrupurum.jpg",
-    stock: 4,
+    stock: 0,
     minStock: 5,
-    batch: "LT-2026M14",
-    expiry: "2027-02-10",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026m14", code: "LT-2026M14", expiry: "2027-02-10", qty: 4 }
+      { id: "bat_lt_2026m14", code: "LT-2026M14", expiry: "", qty: 4 }
     ],
     costPrice: 62.0,
     salePrice: 200.0,
@@ -511,12 +511,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Controla o metabolismo", desc: "Atua como cofator em diversas reações enzimáticas vitais." }
     ],
     image: "assets/img/pool-minerais.jpg",
-    stock: 17,
+    stock: 0,
     minStock: 5,
-    batch: "LT-2026N15",
-    expiry: "2027-09-18",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026n15", code: "LT-2026N15", expiry: "2027-09-18", qty: 17 }
+      { id: "bat_lt_2026n15", code: "LT-2026N15", expiry: "", qty: 17 }
     ],
     costPrice: 49.0,
     salePrice: 165.0,
@@ -539,12 +539,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Apoia o desempenho físico e resistência", desc: "Contribui para mais energia, vitalidade e bem-estar." }
     ],
     image: "assets/img/pool-aminoacidos.jpg",
-    stock: 15,
+    stock: 0,
     minStock: 5,
-    batch: "LT-2026O16",
-    expiry: "2027-10-12",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026o16", code: "LT-2026O16", expiry: "2027-10-12", qty: 15 }
+      { id: "bat_lt_2026o16", code: "LT-2026O16", expiry: "", qty: 15 }
     ],
     costPrice: 55.0,
     salePrice: 185.0,
@@ -567,12 +567,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Melhora a função tireoidiana", desc: "Importante para o equilíbrio hormonal e metabólico." }
     ],
     image: "assets/img/selenio.jpg",
-    stock: 19,
+    stock: 0,
     minStock: 5,
-    batch: "LT-2026P17",
-    expiry: "2027-08-05",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026p17", code: "LT-2026P17", expiry: "2027-08-05", qty: 19 }
+      { id: "bat_lt_2026p17", code: "LT-2026P17", expiry: "", qty: 19 }
     ],
     costPrice: 38.0,
     salePrice: 135.0,
@@ -595,12 +595,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Bem-estar geral", desc: "Reduz o estresse, melhora a qualidade do sono e promove bem-estar." }
     ],
     image: "assets/img/sulfato-magnesio.jpg",
-    stock: 20,
+    stock: 0,
     minStock: 6,
-    batch: "LT-2026Q18",
-    expiry: "2027-11-01",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026q18", code: "LT-2026Q18", expiry: "2027-11-01", qty: 20 }
+      { id: "bat_lt_2026q18", code: "LT-2026Q18", expiry: "", qty: 20 }
     ],
     costPrice: 32.0,
     salePrice: 120.0,
@@ -623,12 +623,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Auxilia na regulação hormonal", desc: "Importante para o equilíbrio metabólico e reprodutivo." }
     ],
     image: "assets/img/sulfato-zinco.jpg",
-    stock: 16,
+    stock: 0,
     minStock: 5,
-    batch: "LT-2026R19",
-    expiry: "2027-09-28",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026r19", code: "LT-2026R19", expiry: "2027-09-28", qty: 16 }
+      { id: "bat_lt_2026r19", code: "LT-2026R19", expiry: "", qty: 16 }
     ],
     costPrice: 34.0,
     salePrice: 125.0,
@@ -651,12 +651,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Apoia a saúde cardiovascular", desc: "Contribui para o equilíbrio do sistema cardiovascular e homocisteína." }
     ],
     image: "assets/img/trio-metilador.jpg",
-    stock: 14,
+    stock: 0,
     minStock: 5,
-    batch: "LT-2026S20",
-    expiry: "2027-07-30",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026s20", code: "LT-2026S20", expiry: "2027-07-30", qty: 14 }
+      { id: "bat_lt_2026s20", code: "LT-2026S20", expiry: "", qty: 14 }
     ],
     costPrice: 54.0,
     salePrice: 180.0,
@@ -679,12 +679,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Proteção cardiovascular", desc: "Contribui para a saúde dos vasos sanguíneos e melhora a circulação." }
     ],
     image: "assets/img/vitamina-c.jpg",
-    stock: 25,
+    stock: 0,
     minStock: 8,
-    batch: "LT-2026T21",
-    expiry: "2027-12-15",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026t21", code: "LT-2026T21", expiry: "2027-12-15", qty: 25 }
+      { id: "bat_lt_2026t21", code: "LT-2026T21", expiry: "", qty: 25 }
     ],
     costPrice: 30.0,
     salePrice: 115.0,
@@ -706,12 +706,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Sinergia com Vitamina D3", desc: "Potencializa com segurança protocolos de reposição óssea." }
     ],
     image: "assets/img/vitamina-k2-d3.jpg",
-    stock: 11,
+    stock: 0,
     minStock: 4,
-    batch: "LT-2026U22",
-    expiry: "2027-06-15",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026u22", code: "LT-2026U22", expiry: "2027-06-15", qty: 11 }
+      { id: "bat_lt_2026u22", code: "LT-2026U22", expiry: "", qty: 11 }
     ],
     costPrice: 46.0,
     salePrice: 155.0,
@@ -734,12 +734,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Aumenta a imunidade", desc: "A vitamina D3 fortalece as defesas naturais do organismo." }
     ],
     image: "assets/img/vitamina-k2-d3.jpg",
-    stock: 13,
+    stock: 0,
     minStock: 5,
-    batch: "LT-2026V23",
-    expiry: "2027-08-19",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026v23", code: "LT-2026V23", expiry: "2027-08-19", qty: 13 }
+      { id: "bat_lt_2026v23", code: "LT-2026V23", expiry: "", qty: 13 }
     ],
     costPrice: 72.0,
     salePrice: 235.0,
@@ -762,12 +762,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Contribui para a formação do sangue", desc: "Importante no suporte à formação das células sanguíneas." }
     ],
     image: "assets/img/vitamina-b7-biotina.jpg",
-    stock: 18,
+    stock: 0,
     minStock: 5,
-    batch: "LT-2026W24",
-    expiry: "2027-10-05",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026w24", code: "LT-2026W24", expiry: "2027-10-05", qty: 18 }
+      { id: "bat_lt_2026w24", code: "LT-2026W24", expiry: "", qty: 18 }
     ],
     costPrice: 40.0,
     salePrice: 140.0,
@@ -790,12 +790,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Apoia a função hepática", desc: "Contribui para o metabolismo e a desintoxicação do organismo." }
     ],
     image: "assets/img/vitamina-b9.jpg",
-    stock: 15,
+    stock: 0,
     minStock: 5,
-    batch: "LT-2026X25",
-    expiry: "2027-07-22",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026x25", code: "LT-2026X25", expiry: "2027-07-22", qty: 15 }
+      { id: "bat_lt_2026x25", code: "LT-2026X25", expiry: "", qty: 15 }
     ],
     costPrice: 38.0,
     salePrice: 135.0,
@@ -817,12 +817,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Auxilia na reposição estética", desc: "Contribui para a saúde da pele, unhas e cabelos." }
     ],
     image: "assets/img/vitamina-b12.jpg",
-    stock: 24,
+    stock: 0,
     minStock: 6,
-    batch: "LT-2026Y26",
-    expiry: "2027-11-12",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026y26", code: "LT-2026Y26", expiry: "2027-11-12", qty: 24 }
+      { id: "bat_lt_2026y26", code: "LT-2026Y26", expiry: "", qty: 24 }
     ],
     costPrice: 35.0,
     salePrice: 130.0,
@@ -845,12 +845,12 @@ window.ICSM_INITIAL_PRODUCTS = [
       { title: "Auxilia na saúde mental", desc: "Contribui para o equilíbrio emocional e o bem-estar." }
     ],
     image: "assets/img/vitamina-d3.jpg",
-    stock: 3,
+    stock: 0,
     minStock: 6,
-    batch: "LT-2026Z27",
-    expiry: "2027-01-20",
+    batch: "",
+    expiry: "",
     batches: [
-      { id: "bat_lt_2026z27", code: "LT-2026Z27", expiry: "2027-01-20", qty: 3 }
+      { id: "bat_lt_2026z27", code: "LT-2026Z27", expiry: "", qty: 3 }
     ],
     costPrice: 44.0,
     salePrice: 155.0,

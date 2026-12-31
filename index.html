@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=10" />
+  <link rel="stylesheet" href="css/styles.css?v=11" />
 </head>
 <body>
 
@@ -321,8 +321,10 @@
       <!-- Abas do Admin -->
       <div class="admin-tabs">
         <button class="admin-tab active" data-tab="inventory">📦 Estoque &amp; Lotes</button>
-        <button class="admin-tab" data-tab="quotes">📋 Orçamentos</button>
+        <button class="admin-tab" data-tab="clients">👥 Clientes &amp; Devedores <span id="debtorsTabBadge" class="tab-count-badge hidden">0</span></button>
         <button class="admin-tab" data-tab="sales">💰 Financeiro &amp; Relatórios</button>
+        <button class="admin-tab" data-tab="suppliers">🏥 Fornecedores &amp; Cotação</button>
+        <button class="admin-tab" data-tab="quotes">📋 Orçamentos</button>
         <button class="admin-tab" data-tab="movements">🧾 Histórico Geral</button>
         <button class="admin-tab" data-tab="settings">⚙️ Configurações &amp; Backup</button>
       </div>
@@ -362,6 +364,95 @@
               </tr>
             </thead>
             <tbody id="adminStockTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ABA 1B: CLIENTES, CONTAS A RECEBER & DEVEDORES -->
+      <div id="tabClients" class="hidden">
+        <div class="kpi-grid" id="clientsKpis"></div>
+
+        <div class="admin-toolbar" style="background: var(--bg-card); border: 1px solid var(--gold-border); border-radius: 18px; padding: 16px;">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <button type="button" class="cat-pill active" data-client-filter="all">Todos</button>
+            <button type="button" class="cat-pill" data-client-filter="devendo">🔴 Devendo</button>
+            <button type="button" class="cat-pill" data-client-filter="parcial">🟡 Parcial</button>
+            <button type="button" class="cat-pill" data-client-filter="decidindo">🟣 Decidindo</button>
+            <button type="button" class="cat-pill" data-client-filter="pago">🟢 Quitados</button>
+            <button type="button" class="cat-pill" data-client-filter="doacao">🎁 Doações</button>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <input type="search" id="clientsSearchInput" class="form-control" style="padding: 8px 12px; font-size: 0.82rem; width: 220px;" placeholder="Buscar cliente ou vitamina..." />
+            <select id="clientsSortSelect" class="form-control" style="padding: 8px 12px; font-size: 0.82rem;">
+              <option value="debt">Maior Dívida Primeiro</option>
+              <option value="total">Maior Valor Comprado</option>
+              <option value="recent">Última Compra Mais Recente</option>
+              <option value="name">Ordem Alfabética (A-Z)</option>
+            </select>
+            <button type="button" class="btn btn-outline btn-sm" id="exportClientsCsvBtn">📊 Exportar Clientes CSV</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="stock-table">
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Atendimentos &amp; Doses</th>
+                <th>Total Comprado</th>
+                <th>Quanto Pagou</th>
+                <th>Falta Pagar</th>
+                <th>Situação</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="adminClientsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ABA 1C: FORNECEDORES & COMPARATIVO DE PREÇOS -->
+      <div id="tabSuppliers" class="hidden">
+        <div class="settings-card" style="margin-bottom: 20px; padding: 18px 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <div>
+              <span class="section-tag" style="margin-bottom: 2px;">Resumo Real de Compras</span>
+              <h4 style="font-family: var(--font-display); color: var(--gold-200); font-size: 1.05rem;">Total Investido por Fornecedor</h4>
+            </div>
+            <button type="button" class="btn btn-gold btn-sm" id="suppliersTabEntryBtn">📥 Registrar Nova Compra</button>
+          </div>
+          <div id="suppliersSpendGrid" class="ranking-grid"></div>
+        </div>
+
+        <div class="admin-toolbar" style="background: var(--bg-card); border: 1px solid var(--gold-border); border-radius: 18px; padding: 16px;">
+          <div class="search-box" style="max-width: 380px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="supplierQuoteSearch" class="search-input" placeholder="Buscar vitamina na tabela de cotação..." />
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-gold btn-sm" id="addSupplierQuoteBtn">+ Nova Cotação</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="stock-table">
+            <thead>
+              <tr>
+                <th>Vitamina / Item</th>
+                <th>ALPHAMED</th>
+                <th>PINEDA</th>
+                <th>GRAN-FARMA</th>
+                <th>HOLTEC</th>
+                <th>PHD</th>
+                <th>Melhor Custo</th>
+                <th>Venda</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="supplierPricesTableBody"></tbody>
           </table>
         </div>
       </div>
@@ -470,6 +561,13 @@
               <option value="doacao">Doações / Cortesias</option>
               <option value="uso">Uso / Consumo Próprio</option>
               <option value="perda">Perda / Roubo / Vencimento</option>
+            </select>
+            <select id="salesPaymentStatusFilter" class="form-control" style="padding: 8px 12px; font-size: 0.82rem;">
+              <option value="all">Todas situações pagto</option>
+              <option value="pago">🟢 Pago</option>
+              <option value="parcial">🟡 Pagto Parcial</option>
+              <option value="devendo">🔴 Devendo</option>
+              <option value="decidindo">🟣 Decidindo</option>
             </select>
             <input type="search" id="salesSearchInput" class="form-control" style="padding: 8px 12px; font-size: 0.82rem; width: 210px;" placeholder="Filtrar paciente, fornecedor..." />
             <button type="button" class="btn btn-outline btn-sm" id="salesTabEntryBtn">📥 Registrar Entrada</button>
@@ -619,7 +717,9 @@
               ⬆️ Importar Backup (.json)
               <input type="file" id="importJsonInput" accept=".json" class="hidden" />
             </label>
-            <button class="btn btn-danger btn-sm" id="resetCatalogBtn">Restaurar Catálogo Padrão (27 itens)</button>
+            <button class="btn btn-gold btn-sm" id="reloadSpreadsheetBtn">♻️ Recarregar Base Oficial da Planilha</button>
+            <button class="btn btn-danger btn-sm" id="wipeAllDataBtn">🧹 Zerar Toda a Base (Limpar Tudo)</button>
+            <button class="btn btn-ghost btn-sm hidden" id="resetCatalogBtn">Restaurar Catálogo</button>
           </div>
         </div>
       </div>
@@ -722,7 +822,7 @@
           <label class="form-label" for="moveSaleUnitPrice">Valor Unit. Venda (R$)</label>
           <input type="number" id="moveSaleUnitPrice" class="form-control" step="0.01" min="0" />
         </div>
-        <div class="form-group full" id="moveSalePaymentWrap">
+        <div class="form-group" id="moveSalePaymentWrap">
           <label class="form-label" for="moveSalePayment">Forma de Pagamento</label>
           <select id="moveSalePayment" class="form-control">
             <option value="Pix">Pix</option>
@@ -732,10 +832,18 @@
             <option value="Transferência">Transferência</option>
           </select>
         </div>
+        <div class="form-group" id="moveSaleStatusWrap">
+          <label class="form-label" for="moveSalePaymentStatus">Situação Pagamento</label>
+          <select id="moveSalePaymentStatus" class="form-control">
+            <option value="pago">🟢 Pago</option>
+            <option value="devendo">🔴 Devendo</option>
+            <option value="decidindo">🟣 Decidindo</option>
+          </select>
+        </div>
 
         <div class="form-group full">
           <label class="form-label" for="moveNote">Paciente / NF / Observação</label>
-          <input type="text" id="moveNote" class="form-control" placeholder="Ex.: Paciente Maria Silva / NF 1045" />
+          <input type="text" id="moveNote" class="form-control" list="clientsDatalist" placeholder="Ex.: Paciente Maria Silva / NF 1045" />
         </div>
         <div class="form-group full" style="margin-top: 6px;">
           <button type="submit" class="btn btn-gold" style="width: 100%;">Confirmar Movimentação</button>
@@ -745,6 +853,7 @@
   </div>
 
   <datalist id="suppliersDatalist"></datalist>
+  <datalist id="clientsDatalist"></datalist>
 
   <!-- ==================== MODAL: REGISTRAR ENTRADA DE PRODUTO (FORNECEDOR & CUSTO) ==================== -->
   <div id="entryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
@@ -830,7 +939,7 @@
       <form id="saleForm" class="form-grid">
         <div class="form-group">
           <label class="form-label" for="saleClientName">Paciente / Cliente *</label>
-          <input type="text" id="saleClientName" class="form-control" placeholder="Ex.: João Pedro Almeida" required />
+          <input type="text" id="saleClientName" class="form-control" list="clientsDatalist" placeholder="Ex.: João Pedro Almeida" required />
         </div>
         <div class="form-group">
           <label class="form-label" for="saleDate">Data</label>
@@ -885,6 +994,26 @@
         <div class="form-group">
           <label class="form-label">Valor Final da Saída</label>
           <div class="total-highlight-box" id="saleDraftTotal">R$ 0,00</div>
+        </div>
+
+        <div class="form-group" id="salePayStatusWrap">
+          <label class="form-label" for="salePaymentStatus">Situação do Pagamento</label>
+          <select id="salePaymentStatus" class="form-control">
+            <option value="pago">🟢 Pago Total</option>
+            <option value="parcial">🟡 Pagamento Parcial</option>
+            <option value="devendo">🔴 Devendo (Em Aberto)</option>
+            <option value="decidindo">🟣 Decidindo / Em Avaliação</option>
+          </select>
+        </div>
+        <div class="form-group" id="salePaidAmountWrap">
+          <label class="form-label" for="salePaidAmount">Valor Já Pago Agora (R$)</label>
+          <input type="number" id="salePaidAmount" class="form-control" step="0.01" min="0" value="0" />
+        </div>
+        <div class="form-group full" id="salePendingSummaryWrap">
+          <div class="payment-balance-bar">
+            <span>Quanto falta pagar nesta venda:</span>
+            <strong id="salePendingDisplay" style="color: #4ade80;">R$ 0,00</strong>
+          </div>
         </div>
 
         <div class="form-group full">
@@ -1050,10 +1179,120 @@
     <img id="lightboxImage" class="lightbox-img" src="" alt="Visualização ampliada" />
   </div>
 
+  <!-- ==================== MODAL: RECEBER / QUITAR PAGAMENTO ==================== -->
+  <div id="receivePaymentModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box modal-sm" style="padding: 28px;">
+      <button class="modal-close" id="closeReceivePayModal" aria-label="Fechar">✕</button>
+      <span class="section-tag">Contas a Receber</span>
+      <h3 class="section-title" style="font-size: 1.35rem; margin-bottom: 4px;" id="receivePayTitle">Registrar Pagamento</h3>
+      <p style="color: var(--text-secondary); font-size: 0.84rem; margin-bottom: 16px;" id="receivePaySub"></p>
+
+      <div id="receivePaySummary" class="payment-summary-cards"></div>
+
+      <form id="receivePaymentForm" class="form-grid" style="margin-top: 14px;">
+        <input type="hidden" id="receivePayMode" />
+        <input type="hidden" id="receivePayTargetId" />
+
+        <div class="form-group full hidden" id="receivePaySetTotalWrap">
+          <label class="form-label" for="receivePaySetTotal">Definir Valor Fechado da Venda (R$) — status "Decidindo"</label>
+          <input type="number" id="receivePaySetTotal" class="form-control" step="0.01" min="0" placeholder="Informe o valor acordado" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="receivePayAmount">Valor Recebido Agora (R$) *</label>
+          <input type="number" id="receivePayAmount" class="form-control" step="0.01" min="0.01" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="receivePayDate">Data do Pagamento</label>
+          <input type="date" id="receivePayDate" class="form-control" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="receivePayMethod">Forma de Pagamento</label>
+          <select id="receivePayMethod" class="form-control">
+            <option value="Pix">Pix</option>
+            <option value="Dinheiro">Dinheiro</option>
+            <option value="Cartão Crédito">Cartão Crédito</option>
+            <option value="Cartão Débito">Cartão Débito</option>
+            <option value="Transferência">Transferência</option>
+          </select>
+        </div>
+        <div class="form-group" style="display: flex; align-items: flex-end;">
+          <button type="button" class="btn btn-outline btn-sm" id="receivePayFillFullBtn" style="width: 100%; height: 43px;">Quitar 100%</button>
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="receivePayNote">Observação (opcional)</label>
+          <input type="text" id="receivePayNote" class="form-control" placeholder="Ex.: Comprovante Pix enviado no WhatsApp" />
+        </div>
+
+        <div class="form-group full" style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px;">
+          <button type="button" class="btn btn-ghost btn-sm" id="cancelReceivePayBtn">Cancelar</button>
+          <button type="submit" class="btn btn-gold">Confirmar Recebimento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: HISTÓRICO DETALHADO DO CLIENTE ==================== -->
+  <div id="clientDetailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width: 860px; padding: 28px;">
+      <button class="modal-close" id="closeClientDetailModal" aria-label="Fechar">✕</button>
+      <div id="clientDetailContent"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: COTAÇÃO DE FORNECEDOR ==================== -->
+  <div id="supplierQuoteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box modal-sm" style="padding: 28px;">
+      <button class="modal-close" id="closeSupplierQuoteModal" aria-label="Fechar">✕</button>
+      <span class="section-tag">Comparativo de Fornecedores</span>
+      <h3 class="section-title" style="font-size: 1.3rem; margin-bottom: 14px;" id="supplierQuoteModalTitle">Editar Cotação</h3>
+
+      <form id="supplierQuoteForm" class="form-grid">
+        <input type="hidden" id="sqId" />
+        <div class="form-group full">
+          <label class="form-label" for="sqName">Vitamina / Item *</label>
+          <input type="text" id="sqName" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sqAlphamed">ALPHAMED (R$)</label>
+          <input type="number" id="sqAlphamed" class="form-control" step="0.01" min="0" placeholder="—" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sqPineda">PINEDA (R$)</label>
+          <input type="number" id="sqPineda" class="form-control" step="0.01" min="0" placeholder="—" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sqGranfarma">GRAN-FARMA (R$)</label>
+          <input type="number" id="sqGranfarma" class="form-control" step="0.01" min="0" placeholder="—" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sqHoltec">HOLTEC (R$)</label>
+          <input type="number" id="sqHoltec" class="form-control" step="0.01" min="0" placeholder="—" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sqPhd">PHD (R$)</label>
+          <input type="number" id="sqPhd" class="form-control" step="0.01" min="0" placeholder="—" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sqVenda">Valor Venda (R$)</label>
+          <input type="number" id="sqVenda" class="form-control" step="0.01" min="0" placeholder="—" />
+        </div>
+        <div class="form-group full" style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px;">
+          <button type="button" class="btn btn-danger btn-sm hidden" id="deleteSupplierQuoteBtn" style="margin-right: auto;">Excluir</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="cancelSupplierQuoteBtn">Cancelar</button>
+          <button type="submit" class="btn btn-gold btn-sm">Salvar Cotação</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- TOASTS -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="js/catalog-data.js?v=10"></script>
-  <script src="js/app.js?v=10"></script>
+  <script src="js/catalog-data.js?v=11"></script>
+  <script src="js/spreadsheet-data.js?v=11"></script>
+  <script src="js/app.js?v=11"></script>
 </body>
 </html>
